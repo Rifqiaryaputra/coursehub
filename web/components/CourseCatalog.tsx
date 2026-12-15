@@ -1,0 +1,442 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import CourseCard from './CourseCard';
+import CourseDetailModal from './CourseDetailModal';
+import Footer from './Footer';
+import Navbar from './Navbar';
+import Toast from './Toast';
+import { copyText } from '@/lib/clipboard';
+import { CATEGORIES, I18N, translateCategory, type Lang } from '@/lib/i18n';
+import { mapDbCourse } from '@/lib/mappers';
+import type { Course, CourseRow } from '@/lib/types';
+
+const PER_PAGE = 9;
+
+type Props = {
+  initialCourses: Course[];
+};
+
+export default function CourseCatalog({ initialCourses }: Props) {
+  const [courses, setCourses] = useState<Course[]>(initialCourses);
+  const [lang, setLang] = useState<Lang>('id');
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState<string>('All');
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [copiedIds, setCopiedIds] = useState<Set<string>>(new Set());
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [toast, setToast] = useState({ message: '', visible: false });
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const t = I18N[lang];
+
+  const showToast = (message: string) => {
+    setToast({ message, visible: true });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => {
+      setToast((prev) => ({ ...prev, visible: false }));
+    }, 2800);
+  };
+
+  useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem('coursehub_lang');
+      if (savedLang === 'en' || savedLang === 'id') setLang(savedLang);
+      const savedCopied = JSON.parse(localStorage.getItem('coursehub_copied') || '[]');
+      if (Array.isArray(savedCopied)) {
+        setCopiedIds(new Set(savedCopied.filter((x): x is string => typeof x === 'string')));
+      }
+    } catch {}
+
+    const cid = new URLSearchParams(window.location.search).get('course');
+    if (cid && initialCourses.some((course) => course.id === cid)) {
+      setSelectedId(cid);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+  }, [lang, t.pageTitle]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    };
+  }, []);
+
+  const activeCourse = selectedId ? courses.find((course) => course.id === selectedId) || null : null;
+
+  useEffect(() => {
+    if (!activeCourse) return;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedId(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeCourse]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return courses.filter((course) => {
+      if (category !== 'All' && course.category !== category) return false;
+      if (q) {
+        const inTitle = course.title.toLowerCase().includes(q);
+        const inInstructor = course.instructor.toLowerCase().includes(q);
+        const inDescId = (course.description.id || '').toLowerCase().includes(q);
+        const inDescEn = (course.description.en || '').toLowerCase().includes(q);
+        if (!inTitle && !inInstructor && !inDescId && !inDescEn) return false;
+      }
+      return true;
+    });
+  }, [courses, search, category]);
+
+  const totalItems = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PER_PAGE;
+  const pageItems = filtered.slice(startIdx, startIdx + PER_PAGE);
+  const isEmpty = !loading && totalItems === 0;
+
+  const setLanguage = (nextLang: Lang) => {
+    setLang(nextLang);
+    try {
+      localStorage.setItem('coursehub_lang', nextLang);
+    } catch {}
+  };
+
+  const clearSearchInput = () => {
+    setSearch('');
+    setPage(1);
+    searchInputRef.current?.focus();
+  };
+
+  const selectCategory = (cat: string) => {
+    setCategory(cat);
+    setPage(1);
+  };
+
+  const resetAllFilters = () => {
+    setSearch('');
+    setCategory('All');
+    setPage(1);
+    setSelectedId(null);
+  };
+
+  const goToPage = (pageNum: number) => {
+    setPage(pageNum);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const reloadCourses = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/courses', { cache: 'no-store' });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        throw new Error('Backend API tidak tersedia');
+      }
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error('Format data tidak valid');
+      setCourses((rows as CourseRow[]).map((row, index) => mapDbCourse(row, index)));
+      setPage(1);
+    } catch {
+      showToast(t.toastApiError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopyCoupon = async (course: Course) => {
+    if (course.isExpired) return;
+    const alreadyCopied = copiedIds.has(course.id);
+
+    if (!alreadyCopied) {
+      const nextCopied = new Set(copiedIds);
+      nextCopied.add(course.id);
+      setCopiedIds(nextCopied);
+      try {
+        localStorage.setItem('coursehub_copied', JSON.stringify([...nextCopied]));
+      } catch {}
+
+      let finalSlots: number = course.slotsLeft;
+      let finalExpired: boolean = course.isExpired;
+
+      if (course.dbId !== null) {
+        try {
+          const res = await fetch(`/api/courses/${course.dbId}/claim`, { method: 'POST' });
+          if (res.ok) {
+            const updated = await res.json();
+            finalSlots = Number(updated.slots_left ?? finalSlots);
+            finalExpired = Boolean(updated.is_expired);
+          } else if (res.status !== 429 && finalSlots > 0) {
+            finalSlots -= 1;
+          }
+        } catch {
+          if (finalSlots > 0) finalSlots -= 1;
+        }
+      } else if (finalSlots > 0) {
+        finalSlots -= 1;
+      }
+
+      setCourses((prev) =>
+        prev.map((c) =>
+          c.id === course.id ? { ...c, slotsLeft: finalSlots, isExpired: finalExpired } : c
+        )
+      );
+
+      await copyText(course.couponCode);
+      showToast(t.toastCouponCopiedSlot(course.couponCode));
+    } else {
+      await copyText(course.couponCode);
+      showToast(t.toastCouponCopiedAgain(course.couponCode));
+    }
+  };
+
+  const handleShare = async (course: Course) => {
+    const link = `${window.location.origin}/?course=${encodeURIComponent(course.id)}`;
+    await copyText(link);
+    showToast(t.toastShareCopied(course.title));
+  };
+
+  return (
+    <>
+      <Navbar
+        lang={lang}
+        t={t}
+        onLanguageChange={setLanguage}
+        onResetAll={resetAllFilters}
+        onShowToast={showToast}
+      />
+
+      <main className="relative flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-11 overflow-x-clip">
+        <section className="text-center max-w-3xl mx-auto mb-8">
+          <h1 className="animate-fade-up text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.15] text-[#141714] dark:text-[#f2f4f1]">
+            {t.heroLead}{' '}
+            <span className="relative inline-block text-forest-600 dark:text-matcha-400">
+              {t.heroAccent}
+              <svg
+                aria-hidden="true"
+                className="w-full h-2.5 -mt-1 text-matcha-400/80 dark:text-matcha-400/50"
+                viewBox="0 0 200 12"
+                fill="none"
+                preserveAspectRatio="none"
+              >
+                <path d="M2 9.5C55 3.5 145 2.5 198 8.5" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+              </svg>
+            </span>
+          </h1>
+
+          <p
+            style={{ animationDelay: '80ms' }}
+            className="animate-fade-up mt-3.5 max-w-xl mx-auto text-sm sm:text-base text-[#5c635b] dark:text-[#9ca39b] leading-relaxed"
+          >
+            {t.heroSubtitle}
+          </p>
+        </section>
+
+        <section style={{ animationDelay: '140ms' }} className="animate-fade-up mb-7 space-y-4">
+          <div className="max-w-2xl mx-auto">
+            <div className="relative w-full group">
+              <svg
+                className="w-4 h-4 text-[#848c83] group-focus-within:text-forest-600 dark:group-focus-within:text-matcha-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                ref={searchInputRef}
+                id="searchInput"
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={t.searchPlaceholder}
+                className="w-full h-12 pl-11 pr-11 text-sm rounded-2xl bg-white dark:bg-[#161a16] text-[#141714] dark:text-[#f2f4f1] placeholder-[#848c83] shadow-[0_2px_14px_rgba(20,23,20,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] focus:outline-none focus:ring-2 focus:ring-matcha-400/70 transition-all"
+              />
+              <button
+                type="button"
+                onClick={clearSearchInput}
+                aria-label={t.clearSearchTitle}
+                title={t.clearSearchTitle}
+                className={`group/clear absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#eef2e9] dark:bg-[#232823] hover:bg-red-50 dark:hover:bg-red-500/15 text-[#5c635b] dark:text-[#b2b9b1] hover:text-red-600 dark:hover:text-red-400 items-center justify-center active:scale-90 transition-all duration-200 ${
+                  search.length > 0 ? 'flex' : 'hidden'
+                }`}
+              >
+                <svg className="w-3.5 h-3.5 group-hover/clear:rotate-90 transition-transform duration-200" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {CATEGORIES.map((cat) => {
+                const active = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => selectCategory(cat)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition-all ${
+                      active
+                        ? 'bg-matcha-400 text-obsidian-950 shadow-sm'
+                        : 'bg-white dark:bg-[#161a16] text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#e7ede1] dark:hover:bg-[#222722] shadow-[0_1px_6px_rgba(20,23,20,0.04)]'
+                    }`}
+                  >
+                    {translateCategory(lang, cat)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section id="courseGrid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {loading
+            ? Array.from({ length: PER_PAGE }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white dark:bg-[#161a16] rounded-2xl overflow-hidden shadow-[0_2px_14px_rgba(20,23,20,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] animate-pulse"
+                >
+                  <div className="aspect-[16/9] bg-[#e7ebe2] dark:bg-[#1f241f]" />
+                  <div className="p-4 sm:p-5 space-y-3">
+                    <div className="h-4 bg-[#e7ebe2] dark:bg-[#1f241f] rounded-lg w-4/5" />
+                    <div className="h-3 bg-[#eef2e9] dark:bg-[#1a1f1a] rounded-lg w-full" />
+                    <div className="h-3 bg-[#eef2e9] dark:bg-[#1a1f1a] rounded-lg w-2/3" />
+                    <div className="pt-3 flex items-center justify-between">
+                      <div className="h-3 bg-[#eef2e9] dark:bg-[#1a1f1a] rounded w-1/2" />
+                    </div>
+                  </div>
+                </div>
+              ))
+            : pageItems.map((course, idx) => (
+                <CourseCard
+                  key={course.id}
+                  course={course}
+                  lang={lang}
+                  t={t}
+                  index={idx}
+                  onOpen={setSelectedId}
+                />
+              ))}
+        </section>
+
+        {isEmpty ? (
+          <section className="bg-white dark:bg-[#161a16] rounded-2xl py-16 px-4 text-center shadow-[0_2px_14px_rgba(20,23,20,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+            <div className="w-12 h-12 mx-auto mb-3.5 rounded-2xl bg-matcha-100 dark:bg-matcha-400/15 text-forest-700 dark:text-matcha-300 flex items-center justify-center">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <h3 className="text-base font-bold text-[#141714] dark:text-[#f2f4f1] mb-1">
+              {courses.length === 0 ? t.emptyDbTitle : t.emptyTitle}
+            </h3>
+            <p className="text-sm text-[#5c635b] dark:text-[#9ca39b] mb-4">
+              {courses.length === 0 ? t.emptyDbDesc : t.emptyDesc}
+            </p>
+            <div className="flex items-center justify-center gap-2.5 flex-wrap">
+              {courses.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={reloadCourses}
+                  className="px-4 py-2 rounded-xl bg-[#eef2e9] dark:bg-[#1e231e] hover:bg-[#e3e9dc] dark:hover:bg-[#272d27] text-[#141714] dark:text-[#f2f4f1] text-sm font-semibold transition-colors"
+                >
+                  {t.emptyReloadBtn}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="px-4 py-2 rounded-xl bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 text-sm font-semibold transition-colors"
+                >
+                  {t.emptyResetBtn}
+                </button>
+              )}
+            </div>
+          </section>
+        ) : null}
+
+        {!loading && totalItems > 0 && totalPages > 1 ? (
+          <section className="mt-10 flex flex-col items-center">
+            <nav aria-label="Pagination" className="flex items-center flex-wrap justify-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => goToPage(Math.max(1, safePage - 1))}
+                disabled={safePage === 1}
+                className="h-9 px-3.5 rounded-xl bg-white dark:bg-[#161a16] shadow-sm text-sm font-medium text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#edf2e7] dark:hover:bg-obsidian-800 disabled:opacity-45 disabled:pointer-events-none flex items-center gap-1 active:scale-95 transition-all"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                {t.prevBtn}
+              </button>
+
+              {Array.from({ length: totalPages }).map((_, idx) => {
+                const pageNum = idx + 1;
+                const isCurrent = pageNum === safePage;
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => goToPage(pageNum)}
+                    className={`min-w-[36px] h-9 px-3 rounded-xl text-sm font-semibold active:scale-95 transition-all ${
+                      isCurrent
+                        ? 'bg-matcha-400 text-obsidian-950 shadow-sm'
+                        : 'bg-white dark:bg-[#161a16] text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#edf2e7] dark:hover:bg-obsidian-800 shadow-sm'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
+                disabled={safePage === totalPages}
+                className="h-9 px-3.5 rounded-xl bg-white dark:bg-[#161a16] shadow-sm text-sm font-medium text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#edf2e7] dark:hover:bg-obsidian-800 disabled:opacity-45 disabled:pointer-events-none flex items-center gap-1 active:scale-95 transition-all"
+              >
+                {t.nextBtn}
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </nav>
+          </section>
+        ) : null}
+      </main>
+
+      <Footer t={t} onShowToast={showToast} />
+
+      {activeCourse ? (
+        <CourseDetailModal
+          course={activeCourse}
+          lang={lang}
+          t={t}
+          copied={copiedIds.has(activeCourse.id)}
+          onClose={() => setSelectedId(null)}
+          onCopyCoupon={() => handleCopyCoupon(activeCourse)}
+          onShare={() => handleShare(activeCourse)}
+          onLockedEnroll={() => showToast(t.toastMustCopyFirst)}
+        />
+      ) : null}
+
+      <Toast message={toast.message} visible={toast.visible} />
+    </>
+  );
+}
