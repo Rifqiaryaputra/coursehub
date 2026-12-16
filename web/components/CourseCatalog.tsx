@@ -12,7 +12,7 @@ import { CATEGORIES, I18N, translateCategory, type Lang } from '@/lib/i18n';
 import { mapDbCourse } from '@/lib/mappers';
 import type { Course, CourseRow } from '@/lib/types';
 
-const PER_PAGE = 9;
+const PER_PAGE = 16;
 
 type PageItem = number | 'ellipsis';
 
@@ -332,7 +332,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
           </div>
         </section>
 
-        <section id="courseGrid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <section id="courseGrid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {loading
             ? Array.from({ length: PER_PAGE }).map((_, idx) => (
                 <div
@@ -340,7 +340,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
                   className="bg-white dark:bg-[#161a16] rounded-2xl overflow-hidden shadow-[0_2px_14px_rgba(20,23,20,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] animate-pulse"
                 >
                   <div className="aspect-[16/9] bg-[#e7ebe2] dark:bg-[#1f241f]" />
-                  <div className="p-4 sm:p-5 space-y-3">
+                  <div className="p-3.5 sm:p-4 space-y-3">
                     <div className="h-4 bg-[#e7ebe2] dark:bg-[#1f241f] rounded-lg w-4/5" />
                     <div className="h-3 bg-[#eef2e9] dark:bg-[#1a1f1a] rounded-lg w-full" />
                     <div className="h-3 bg-[#eef2e9] dark:bg-[#1a1f1a] rounded-lg w-2/3" />
