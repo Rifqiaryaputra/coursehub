@@ -461,7 +461,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
         <FAQ t={t} />
       </main>
 
-      <Footer t={t} onShowToast={showToast} />
+      <Footer t={t} />
 
       {activeCourse ? (
         <CourseDetailModal

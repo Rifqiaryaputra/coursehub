@@ -89,7 +89,7 @@ export type Dictionary = {
 export const I18N: Record<Lang, Dictionary> = {
   id: {
     pageTitle: 'CourseHub — Katalog Kursus Gratis',
-    navWa: 'Saluran WA',
+    navWa: 'Grup WA',
     themeTitle: 'Ganti Tema',
     heroLead: 'Belajar Skill Baru',
     heroAccent: 'Tanpa Biaya',
@@ -175,7 +175,7 @@ export const I18N: Record<Lang, Dictionary> = {
     ],
     footerDesc:
       'Agregasi kupon kursus Udemy 100% gratis secara otomatis setiap hari sebelum kuota habis.',
-    footerWaBtn: 'Saluran WA',
+    footerWaBtn: 'Grup WhatsApp',
     footerTopBtn: 'Ke Atas',
     footerLeft: '© 2026 CourseHub. Seluruh hak cipta dilindungi.',
     footerRight: 'Kuota kupon sewaktu-waktu dapat habis.',
@@ -208,7 +208,7 @@ export const I18N: Record<Lang, Dictionary> = {
   },
   en: {
     pageTitle: 'CourseHub — Free Courses Catalog',
-    navWa: 'WA Channel',
+    navWa: 'WA Group',
     themeTitle: 'Toggle Theme',
     heroLead: 'Learn New Skills',
     heroAccent: 'For Free',
@@ -294,7 +294,7 @@ export const I18N: Record<Lang, Dictionary> = {
     ],
     footerDesc:
       'Automated 100% free Udemy course coupon aggregator updated daily before quotas run out.',
-    footerWaBtn: 'WA Channel',
+    footerWaBtn: 'WhatsApp Group',
     footerTopBtn: 'Back to Top',
     footerLeft: '© 2026 CourseHub. All rights reserved.',
     footerRight: 'Coupon quotas may expire at any time.',
@@ -337,7 +337,7 @@ export const CATEGORIES = [
   'Design',
 ] as const;
 
-export const WA_CHANNEL_URL = 'https://whatsapp.com/channel/coursehub-demo';
+export const WA_GROUP_URL = 'https://chat.whatsapp.com/CIBhTOaIGL056qYpGy3OS7';
 
 export function translateCategory(lang: Lang, rawCategory: string): string {
   const dict = I18N[lang];
