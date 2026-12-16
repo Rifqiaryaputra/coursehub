@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CourseCard from './CourseCard';
 import CourseDetailModal from './CourseDetailModal';
+import FAQ from './FAQ';
 import Footer from './Footer';
 import Navbar from './Navbar';
 import Toast from './Toast';
@@ -456,6 +457,8 @@ export default function CourseCatalog({ initialCourses }: Props) {
             </nav>
           </section>
         ) : null}
+
+        <FAQ t={t} />
       </main>
 
       <Footer t={t} onShowToast={showToast} />

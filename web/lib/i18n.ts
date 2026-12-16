@@ -19,6 +19,15 @@ export function formatStudentCount(raw: string | number | null | undefined, lang
   return lang === 'id' ? `${Math.round(num)} siswa` : `${Math.round(num)} students`;
 }
 
+export type FaqItem = {
+  question: string;
+  answer: string;
+  link?: {
+    label: string;
+    href: string;
+  };
+};
+
 export type Dictionary = {
   pageTitle: string;
   navWa: string;
@@ -41,6 +50,9 @@ export type Dictionary = {
   emptyReloadBtn: string;
   prevBtn: string;
   nextBtn: string;
+  faqEyebrow: string;
+  faqTitle: string;
+  faqItems: FaqItem[];
   footerDesc: string;
   footerWaBtn: string;
   footerTopBtn: string;
@@ -123,6 +135,44 @@ export const I18N: Record<Lang, Dictionary> = {
     emptyReloadBtn: 'Muat Ulang',
     prevBtn: 'Sebelumnya',
     nextBtn: 'Berikutnya',
+    faqEyebrow: 'PERTANYAAN UMUM',
+    faqTitle: 'Sering Ditanyakan',
+    faqItems: [
+      {
+        question: 'Apakah kupon kursus di CourseHub legal dan resmi?',
+        answer:
+          'Sepenuhnya legal dan 100% resmi. Udemy menyediakan fitur resmi bagi para instruktur untuk membuat serta membagikan kupon promosi gratis kepada siswa. ',
+        link: {
+          label: 'Pelajari selengkapnya di pusat bantuan Udemy.',
+          href: 'https://support.udemy.com/hc/en-us/articles/229603968-How-to-Create-and-Manage-Course-Coupons',
+        },
+      },
+      {
+        question: 'Bagaimana cara mendapatkan kursus Udemy 100% gratis di CourseHub?',
+        answer:
+          'Pilih kursus yang Anda minati, klik tombol "Salin Kode" pada popup detail kursus, lalu klik "Daftar Gratis". Anda akan diarahkan ke halaman resmi Udemy dengan kode kupon diskon 100% yang siap digunakan saat checkout.',
+      },
+      {
+        question: 'Apakah kursus yang sudah diklaim berlaku seumur hidup?',
+        answer:
+          'Ya! Setelah Anda berhasil mendaftar (enroll) di Udemy menggunakan kupon gratis sebelum kuota habis, kursus tersebut akan tersimpan permanen di akun Udemy Anda dan dapat diakses seumur hidup kapan saja.',
+      },
+      {
+        question: 'Mengapa harga kursus di Udemy tiba-tiba kembali berbayar?',
+        answer:
+          'Setiap kupon promosi dari instruktur Udemy memiliki batas kuota klaim (umumnya 100 hingga 1.000 peserta pertama) atau batas waktu tertentu. Jika kuota sudah terpenuhi, Udemy otomatis mengembalikan harga normal dan sistem kami akan menandainya sebagai Kedaluwarsa.',
+      },
+      {
+        question: 'Apakah kursus gratis dari kupon ini tetap mendapatkan sertifikat?',
+        answer:
+          'Untuk kursus video berbayar yang diklaim menggunakan kupon 100% gratis, Anda tetap mendapatkan Certificate of Completion resmi dari Udemy setelah menyelesaikan seluruh materi (kecuali untuk kategori Practice Test yang memang tidak menyediakan sertifikat dari Udemy).',
+      },
+      {
+        question: 'Seberapa sering daftar kupon kursus di CourseHub diperbarui?',
+        answer:
+          'Sistem kami memindai dan memvalidasi ketersediaan kupon aktif secara otomatis setiap 30 menit sepanjang hari, sehingga Anda selalu mendapatkan daftar kursus gratis terbaru yang masih tersedia.',
+      },
+    ],
     footerDesc:
       'Agregasi kupon kursus Udemy 100% gratis secara otomatis setiap hari sebelum kuota habis.',
     footerWaBtn: 'Saluran WA',
@@ -204,6 +254,44 @@ export const I18N: Record<Lang, Dictionary> = {
     emptyReloadBtn: 'Reload',
     prevBtn: 'Previous',
     nextBtn: 'Next',
+    faqEyebrow: 'FREQUENTLY ASKED QUESTIONS',
+    faqTitle: 'Frequently Asked Questions',
+    faqItems: [
+      {
+        question: 'Are the course coupons on CourseHub legal and official?',
+        answer:
+          'Completely legal and 100% official. Udemy provides built-in tools for instructors to create and share promotional free coupons for their courses. ',
+        link: {
+          label: 'Learn more in the Udemy Help Center.',
+          href: 'https://support.udemy.com/hc/en-us/articles/229603968-How-to-Create-and-Manage-Course-Coupons',
+        },
+      },
+      {
+        question: 'How do I claim a 100% free Udemy course on CourseHub?',
+        answer:
+          'Select the course you are interested in, click "Copy Code" in the course detail popup, and then click "Enroll Free". You will be redirected to the official Udemy page with the 100% discount coupon ready to apply at checkout.',
+      },
+      {
+        question: 'Do claimed courses include lifetime access?',
+        answer:
+          'Yes! Once you successfully enroll on Udemy using the free coupon before slots run out, the course stays permanently in your Udemy library with full lifetime access.',
+      },
+      {
+        question: 'Why did a course price revert to paid on Udemy?',
+        answer:
+          'Each promotional coupon issued by Udemy instructors has a limited redemption quota (typically the first 100 to 1,000 students) or time limit. Once claimed, Udemy reverts the course to its regular price and our system marks it as Expired.',
+      },
+      {
+        question: 'Do courses claimed with these coupons still include a certificate?',
+        answer:
+          'For standard video courses claimed via a 100% off coupon, you still receive an official Udemy Certificate of Completion upon finishing all lectures (excluding Practice Test courses, which do not include certificates on Udemy).',
+      },
+      {
+        question: 'How often are course coupons updated on CourseHub?',
+        answer:
+          'Our system automatically scans and verifies active coupon availability every 30 minutes around the clock, ensuring you always get the freshest available free courses.',
+      },
+    ],
     footerDesc:
       'Automated 100% free Udemy course coupon aggregator updated daily before quotas run out.',
     footerWaBtn: 'WA Channel',
