@@ -1539,6 +1539,24 @@ async function runScraper(pool) {
               WHEN EXCLUDED.is_expired = TRUE THEN 0
               WHEN courses.coupon_code = EXCLUDED.coupon_code THEN LEAST(courses.slots_left, EXCLUDED.slots_left)
               ELSE EXCLUDED.slots_left
+            END,
+            shared_to_tg = CASE
+              WHEN EXCLUDED.is_expired = FALSE
+                AND (courses.is_expired = TRUE OR courses.coupon_code IS DISTINCT FROM EXCLUDED.coupon_code)
+              THEN FALSE
+              ELSE courses.shared_to_tg
+            END,
+            shared_to_tg_at = CASE
+              WHEN EXCLUDED.is_expired = FALSE
+                AND (courses.is_expired = TRUE OR courses.coupon_code IS DISTINCT FROM EXCLUDED.coupon_code)
+              THEN NULL
+              ELSE courses.shared_to_tg_at
+            END,
+            created_at = CASE
+              WHEN EXCLUDED.is_expired = FALSE
+                AND (courses.is_expired = TRUE OR courses.coupon_code IS DISTINCT FROM EXCLUDED.coupon_code)
+              THEN NOW()
+              ELSE courses.created_at
             END`,
           [
             c.slug,
