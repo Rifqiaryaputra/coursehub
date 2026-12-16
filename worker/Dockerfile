@@ -8,7 +8,7 @@ ENV WORKER_PORT=4000
 COPY package*.json ./
 RUN npm install --omit=dev
 
-COPY scraper.js worker.js ./
+COPY scraper.js worker.js telegramDigest.js ./
 
 EXPOSE 4000
 

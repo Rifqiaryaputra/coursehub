@@ -26,6 +26,8 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       SCRAPER_SECRET: ${SCRAPER_SECRET}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
       WORKER_PORT: 4000
       TZ: Asia/Jakarta
     expose:

@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const cron = require('node-cron');
 const { Pool } = require('pg');
 const { runScraper } = require('./scraper');
+const { sendTelegramDigest } = require('./telegramDigest');
 
 const PORT = Number(process.env.WORKER_PORT || 4000);
 
@@ -25,6 +26,32 @@ function safeEqualSecret(provided, expected) {
   const a = crypto.createHash('sha256').update(provided).digest();
   const b = crypto.createHash('sha256').update(expected).digest();
   return crypto.timingSafeEqual(a, b);
+}
+
+async function ensureSchema() {
+  await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS shared_to_tg BOOLEAN DEFAULT FALSE');
+  await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS shared_to_tg_at TIMESTAMPTZ NULL');
+}
+
+let digestRunning = false;
+
+async function runDigest(reason) {
+  if (digestRunning) {
+    console.warn(`[TELEGRAM] Digest (${reason}) dilewati: pengiriman sebelumnya masih berjalan.`);
+    return { skipped: true, reason: 'in_progress' };
+  }
+  digestRunning = true;
+  console.log(`[TELEGRAM] Trigger digest (${reason})`);
+  try {
+    const summary = await sendTelegramDigest(pool);
+    console.log('[TELEGRAM] Ringkasan digest:', summary);
+    return summary;
+  } catch (err) {
+    console.error('[TELEGRAM] Gagal menjalankan digest:', err.message);
+    throw err;
+  } finally {
+    digestRunning = false;
+  }
 }
 
 function triggerScraper(reason) {
@@ -64,6 +91,19 @@ const server = http.createServer((req, res) => {
     return sendJson(202, { status: 'accepted', message: 'Scraper dijadwalkan berjalan' });
   }
 
+  if (req.method === 'POST' && url.pathname === '/digest') {
+    const provided = req.headers['x-scraper-secret'];
+    const expected = process.env.SCRAPER_SECRET;
+    if (!safeEqualSecret(typeof provided === 'string' ? provided : '', expected || '')) {
+      return sendJson(401, { error: 'Unauthorized: secret tidak cocok' });
+    }
+
+    runDigest('http')
+      .then((summary) => sendJson(200, { status: 'ok', summary }))
+      .catch((err) => sendJson(500, { status: 'error', error: err.message }));
+    return;
+  }
+
   return sendJson(404, { error: 'Not found' });
 });
 
@@ -74,6 +114,27 @@ const task = cron.schedule(
   },
   { timezone: process.env.TZ || 'Asia/Jakarta' }
 );
+
+const digestTasks = [
+  cron.schedule(
+    '30 8 * * *',
+    () => {
+      runDigest('cron-08:30').catch(() => {});
+    },
+    { timezone: 'Asia/Jakarta' }
+  ),
+  cron.schedule(
+    '0 20 * * *',
+    () => {
+      runDigest('cron-20:00').catch(() => {});
+    },
+    { timezone: 'Asia/Jakarta' }
+  ),
+];
+
+ensureSchema()
+  .then(() => console.log('[DB] Migrasi kolom Telegram selesai.'))
+  .catch((err) => console.error('[DB] Migrasi kolom Telegram gagal:', err.message));
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`[WORKER] Endpoint internal berjalan di http://0.0.0.0:${PORT}`);
@@ -87,6 +148,7 @@ server.listen(PORT, '0.0.0.0', () => {
 function shutdown(signal) {
   console.log(`[WORKER] Menerima ${signal}, menutup layanan...`);
   task.stop();
+  digestTasks.forEach((digestTask) => digestTask.stop());
   server.close(async () => {
     try {
       await pool.end();
