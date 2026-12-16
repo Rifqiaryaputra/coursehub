@@ -13,6 +13,30 @@ import type { Course, CourseRow } from '@/lib/types';
 
 const PER_PAGE = 9;
 
+type PageItem = number | 'ellipsis';
+
+/**
+ * Ringkas nomor halaman: 1 ... 4 [5] 6 ... 20
+ * Jika total <= 5, tampilkan semua nomor tanpa elipsis.
+ */
+function getPageItems(current: number, total: number): PageItem[] {
+  if (total <= 5) {
+    return Array.from({ length: total }, (_, idx) => idx + 1);
+  }
+
+  const pages = new Set<number>([1, total, current - 1, current, current + 1]);
+  const sorted = Array.from(pages)
+    .filter((pageNum) => pageNum >= 1 && pageNum <= total)
+    .sort((a, b) => a - b);
+
+  const items: PageItem[] = [];
+  sorted.forEach((pageNum, idx) => {
+    if (idx > 0 && pageNum - sorted[idx - 1] > 1) items.push('ellipsis');
+    items.push(pageNum);
+  });
+  return items;
+}
+
 type Props = {
   initialCourses: Course[];
 };
@@ -386,14 +410,27 @@ export default function CourseCatalog({ initialCourses }: Props) {
                 {t.prevBtn}
               </button>
 
-              {Array.from({ length: totalPages }).map((_, idx) => {
-                const pageNum = idx + 1;
+              {getPageItems(safePage, totalPages).map((item, idx) => {
+                if (item === 'ellipsis') {
+                  return (
+                    <span
+                      key={`ellipsis-${idx}`}
+                      aria-hidden="true"
+                      className="min-w-[36px] h-9 px-1.5 flex items-center justify-center text-sm font-semibold text-[#7a8279] dark:text-[#8a9189] select-none"
+                    >
+                      ...
+                    </span>
+                  );
+                }
+
+                const pageNum = item;
                 const isCurrent = pageNum === safePage;
                 return (
                   <button
                     key={pageNum}
                     type="button"
                     onClick={() => goToPage(pageNum)}
+                    aria-current={isCurrent ? 'page' : undefined}
                     className={`min-w-[36px] h-9 px-3 rounded-xl text-sm font-semibold active:scale-95 transition-all ${
                       isCurrent
                         ? 'bg-matcha-400 text-obsidian-950 shadow-sm'

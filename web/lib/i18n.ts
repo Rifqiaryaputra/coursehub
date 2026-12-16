@@ -82,7 +82,7 @@ export const I18N: Record<Lang, Dictionary> = {
     heroLead: 'Belajar Skill Baru',
     heroAccent: 'Tanpa Biaya',
     heroSubtitle:
-      'Kumpulan kupon kursus Udemy terkurasi yang diperbarui otomatis setiap hari. Salin kodenya dan klaim akses seumur hidup sebelum kuota habis.',
+      'Kumpulan kupon kursus Udemy 100% gratis yang diperbarui otomatis setiap hari. Salin kodenya dan klaim akses seumur hidup sebelum kuota habis.',
     searchPlaceholder: 'Cari judul kursus atau instruktur...',
     clearSearchTitle: 'Hapus pencarian',
     allCategories: 'Semua Kategori',
@@ -163,7 +163,7 @@ export const I18N: Record<Lang, Dictionary> = {
     heroLead: 'Learn New Skills',
     heroAccent: 'For Free',
     heroSubtitle:
-      'Curated 100% free Udemy course coupons updated automatically every day. Copy the code and claim lifetime access before slots run out.',
+      'A collection of 100% free Udemy course coupons updated automatically every day. Copy the code and claim lifetime access before slots run out.',
     searchPlaceholder: 'Search course title or instructor...',
     clearSearchTitle: 'Clear search',
     allCategories: 'All Categories',
