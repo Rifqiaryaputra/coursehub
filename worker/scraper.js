@@ -1439,6 +1439,7 @@ async function enrichCourseData(course, existingRow = null) {
   }
 
   merged.slots_left = Math.max(0, Math.round(Number(merged.slots_left) || 0));
+  if (merged.slots_left <= 0) merged.is_expired = true;
   return merged;
 }
 
@@ -1534,7 +1535,12 @@ async function runScraper(pool) {
             image = EXCLUDED.image,
             url = EXCLUDED.url,
             coupon_code = EXCLUDED.coupon_code,
-            is_expired = EXCLUDED.is_expired,
+            is_expired = EXCLUDED.is_expired OR (
+              CASE
+                WHEN courses.coupon_code = EXCLUDED.coupon_code THEN LEAST(courses.slots_left, EXCLUDED.slots_left)
+                ELSE EXCLUDED.slots_left
+              END <= 0
+            ),
             slots_left = CASE
               WHEN EXCLUDED.is_expired = TRUE THEN 0
               WHEN courses.coupon_code = EXCLUDED.coupon_code THEN LEAST(courses.slots_left, EXCLUDED.slots_left)
@@ -1602,6 +1608,13 @@ async function runScraper(pool) {
       UPDATE courses
       SET is_expired = TRUE, slots_left = 0
       WHERE created_at < NOW() - INTERVAL '4 days' AND is_expired = FALSE
+    `);
+
+    // Sinkronkan kursus yang slotnya sudah habis agar selalu berstatus kedaluwarsa
+    await pool.query(`
+      UPDATE courses
+      SET is_expired = TRUE
+      WHERE COALESCE(slots_left, 0) <= 0 AND is_expired = FALSE
     `);
 
     console.log(

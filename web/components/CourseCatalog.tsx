@@ -181,7 +181,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
   };
 
   const handleCopyCoupon = async (course: Course) => {
-    if (course.isExpired) return;
+    if (course.isExpired || course.slotsLeft <= 0) return;
     const alreadyCopied = copiedIds.has(course.id);
 
     if (!alreadyCopied) {
@@ -193,7 +193,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
       } catch {}
 
       let finalSlots: number = course.slotsLeft;
-      let finalExpired: boolean = course.isExpired;
+      let finalExpired: boolean = Boolean(course.isExpired) || course.slotsLeft <= 0;
 
       if (course.dbId !== null) {
         try {
@@ -211,6 +211,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
       } else if (finalSlots > 0) {
         finalSlots -= 1;
       }
+      if (finalSlots <= 0) finalExpired = true;
 
       setCourses((prev) =>
         prev.map((c) =>

@@ -41,13 +41,14 @@ export default function CourseDetailModal({
     highlightTimer.current = setTimeout(() => setHighlightCoupon(false), 900);
   };
 
+  const expired = Boolean(course.isExpired) || Number(course.slotsLeft ?? 0) <= 0;
   const isLow = course.slotsLeft <= 20;
   const slotColor = isLow
     ? 'bg-amber-100/90 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'
     : 'bg-matcha-100 dark:bg-matcha-400/15 text-forest-700 dark:text-matcha-300';
   const dotColor = isLow ? 'bg-amber-500 animate-pulse' : 'bg-forest-600 dark:bg-matcha-400 animate-pulse';
 
-  const copyBtnClass = course.isExpired
+  const copyBtnClass = expired
     ? 'shrink-0 h-9 px-3.5 rounded-xl bg-white/60 dark:bg-[#161a16]/60 text-xs font-semibold text-[#8c948b] flex items-center gap-1.5 cursor-not-allowed'
     : copied
       ? 'shrink-0 h-9 px-3.5 rounded-xl bg-forest-700 dark:bg-matcha-400 text-white dark:text-obsidian-950 shadow-sm text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all'
@@ -59,7 +60,7 @@ export default function CourseDetailModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px] transition-opacity duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-[2px] transition-opacity duration-200"
     >
       <div
         key={course.id}
@@ -67,9 +68,9 @@ export default function CourseDetailModal({
         role="dialog"
         aria-modal="true"
         aria-label={course.title}
-        className="animate-modal-in bg-white dark:bg-[#161a16] rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.35)]"
+        className="animate-modal-in bg-white dark:bg-[#161a16] rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.35)]"
       >
-        <div className="relative h-44 sm:h-48 w-full shrink-0 bg-[#141714] overflow-hidden">
+        <div className="relative h-36 sm:h-48 w-full shrink-0 bg-[#141714] overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={course.image}
@@ -87,12 +88,12 @@ export default function CourseDetailModal({
             </span>
             <span
               className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm ${
-                course.isExpired
+                expired
                   ? 'bg-[#2e342d] text-[#d0d6cf]'
                   : 'bg-matcha-400 text-obsidian-950'
               }`}
             >
-              {course.isExpired ? t.modalPromoExpired : t.modalPromoFree}
+              {expired ? t.modalPromoExpired : t.modalPromoFree}
             </span>
           </div>
 
@@ -127,9 +128,9 @@ export default function CourseDetailModal({
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <div className="flex-1 min-h-0 p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-4">
           <div>
-            <h2 className="text-lg sm:text-[19px] font-bold leading-snug text-[#141714] dark:text-[#f2f4f1]">
+            <h2 className="text-lg sm:text-[19px] font-bold leading-snug text-[#141714] dark:text-[#f2f4f1] break-words">
               {course.title}
             </h2>
 
@@ -213,11 +214,11 @@ export default function CourseDetailModal({
 
             <button
               type="button"
-              disabled={course.isExpired}
+              disabled={expired}
               onClick={onCopyCoupon}
               className={copyBtnClass}
             >
-              {copied && !course.isExpired ? (
+              {copied && !expired ? (
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
@@ -230,13 +231,13 @@ export default function CourseDetailModal({
                   />
                 </svg>
               )}
-              <span>{copied && !course.isExpired ? t.modalCopiedBtn : t.modalCopyBtn}</span>
+              <span>{copied && !expired ? t.modalCopiedBtn : t.modalCopyBtn}</span>
             </button>
           </div>
         </div>
 
         <div className="px-5 sm:px-6 py-3.5 bg-[#f5f8f2] dark:bg-[#121512] border-t border-[#e6ece0] dark:border-[#1e231e] flex items-center justify-between gap-3 shrink-0">
-          {course.isExpired ? (
+          {expired ? (
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#eaeee7] dark:bg-[#222722] text-[#666e65] dark:text-[#9ca39b]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#8c948b]" /> {t.modalStatusExpired}
             </span>
@@ -266,7 +267,7 @@ export default function CourseDetailModal({
               </svg>
             </button>
 
-            {course.isExpired ? (
+            {expired ? (
               <a
                 href={course.url}
                 target="_blank"

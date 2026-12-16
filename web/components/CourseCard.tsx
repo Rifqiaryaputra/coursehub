@@ -17,6 +17,7 @@ export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
   const localizedCat = translateCategory(lang, course.category);
   const localizedDesc = course.description[lang] || course.description.en || '';
   const staggerDelay = Math.min(index * 45, 360);
+  const expired = Boolean(course.isExpired) || Number(course.slotsLeft ?? 0) <= 0;
 
   return (
     <article
@@ -42,7 +43,7 @@ export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
             e.currentTarget.src = FALLBACK_COURSE_IMAGE;
           }}
           className={`w-full h-full object-cover ${
-            course.isExpired ? '' : 'group-hover:scale-[1.03]'
+            expired ? '' : 'group-hover:scale-[1.03]'
           } transition-transform duration-300`}
         />
 
@@ -80,7 +81,7 @@ export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
         </div>
       </div>
 
-      {course.isExpired ? (
+      {expired ? (
         <div className="absolute inset-0 z-10 bg-[#495148]/55 dark:bg-[#0c0e0c]/70 backdrop-blur-[1.5px] flex items-center justify-center pointer-events-none">
           <span className="text-white text-xl sm:text-2xl font-extrabold tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
             {t.badgeExpired}

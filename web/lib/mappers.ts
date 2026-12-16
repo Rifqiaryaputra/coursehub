@@ -18,6 +18,7 @@ function toStringArray(value: unknown): string[] {
 
 export function mapDbCourse(row: CourseRow, index: number): Course {
   const title = row.title || 'Untitled Course';
+  const slotsLeft = Number(row.slots_left ?? 0);
   return {
     id: String(row.id),
     dbId: row.id,
@@ -39,8 +40,8 @@ export function mapDbCourse(row: CourseRow, index: number): Course {
       en: toStringArray(row.highlights_en),
     },
     isNew: Boolean(row.is_new),
-    isExpired: Boolean(row.is_expired),
-    slotsLeft: Number(row.slots_left ?? 0),
+    isExpired: Boolean(row.is_expired) || slotsLeft <= 0,
+    slotsLeft,
     couponCode: row.coupon_code || 'FREE100',
     postedAt: index + 1,
     image: sanitizeHttpsUrl(row.image, courseFallbackImage(title)),
@@ -50,8 +51,10 @@ export function mapDbCourse(row: CourseRow, index: number): Course {
 
 export function sanitizeCourseRow(row: CourseRow): CourseRow {
   const title = row.title || 'Course';
+  const slotsLeft = Number(row.slots_left ?? 0);
   return {
     ...row,
+    is_expired: Boolean(row.is_expired) || slotsLeft <= 0,
     image: sanitizeHttpsUrl(row.image, courseFallbackImage(title)),
     url: sanitizeHttpsUrl(row.url, 'https://www.udemy.com/'),
   };
