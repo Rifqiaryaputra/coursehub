@@ -13,6 +13,11 @@ export const metadata: Metadata = {
     template: '%s | CourseHub',
   },
   description: SITE_DESCRIPTION,
+  icons: {
+    icon: '/logo_boocyn.png',
+    shortcut: '/logo_boocyn.png',
+    apple: '/logo_boocyn.png',
+  },
   keywords: [
     'kursus gratis',
     'kupon udemy gratis',
