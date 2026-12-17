@@ -135,8 +135,15 @@ const server = http.createServer((req, res) => {
 const task = cron.schedule(
   '*/15 * * * *',
   () => {
-    triggerScraper('cron');
-    triggerCourseraScraper('cron');
+    triggerScraper('cron-udemy');
+  },
+  { timezone: process.env.TZ || 'Asia/Jakarta' }
+);
+
+const courseraTask = cron.schedule(
+  '0 */8 * * *',
+  () => {
+    triggerCourseraScraper('cron-coursera');
   },
   { timezone: process.env.TZ || 'Asia/Jakarta' }
 );
@@ -179,6 +186,7 @@ server.listen(PORT, '0.0.0.0', () => {
 function shutdown(signal) {
   console.log(`[WORKER] Menerima ${signal}, menutup layanan...`);
   task.stop();
+  courseraTask.stop();
   digestTasks.forEach((digestTask) => digestTask.stop());
   server.close(async () => {
     try {
