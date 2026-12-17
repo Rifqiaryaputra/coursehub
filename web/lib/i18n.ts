@@ -42,7 +42,7 @@ export type Dictionary = {
   languages: Record<string, string>;
   levels: Record<string, string>;
   badgeExpired: string;
-  ratingNew: string;
+  badgeNew: string;
   emptyTitle: string;
   emptyDesc: string;
   emptyDbTitle: string;
@@ -129,7 +129,7 @@ export const I18N: Record<Lang, Dictionary> = {
       Expert: 'Mahir',
     },
     badgeExpired: 'Kedaluwarsa',
-    ratingNew: 'Baru',
+    badgeNew: 'BARU',
     emptyTitle: 'Tidak ada kursus ditemukan',
     emptyDesc: 'Coba ubah kata kunci pencarian atau pilih kategori lain.',
     emptyDbTitle: 'Belum ada data kursus di database',
@@ -250,7 +250,7 @@ export const I18N: Record<Lang, Dictionary> = {
       Expert: 'Expert',
     },
     badgeExpired: 'Expired',
-    ratingNew: 'New',
+    badgeNew: 'NEW',
     emptyTitle: 'No courses found',
     emptyDesc: 'Try adjusting your search keywords or selecting another category.',
     emptyDbTitle: 'No courses in database yet',

@@ -135,16 +135,18 @@ export default function CourseDetailModal({
             </h2>
 
             <div className="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#f3f6ef] dark:bg-[#1e231e]">
-                <svg className="w-3.5 h-3.5 text-forest-700 dark:text-matcha-300 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-[#f3f6ef] dark:bg-[#1e231e] max-w-full">
+                <svg className="w-3.5 h-3.5 mt-0.5 shrink-0 text-forest-700 dark:text-matcha-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                   />
                 </svg>
-                <span className="text-[11px] font-medium text-[#666e65] dark:text-[#9ca39b]">{t.modalInstructorLabel}</span>
-                <span className="text-xs font-semibold text-[#141714] dark:text-[#f2f4f1]">{course.instructor}</span>
+                <div className="min-w-0 flex-1 text-xs leading-snug">
+                  <span className="text-[#666e65] dark:text-[#9ca39b] font-medium mr-1">{t.modalInstructorLabel}</span>
+                  <span className="font-semibold text-[#141714] dark:text-[#f2f4f1] break-words">{course.instructor}</span>
+                </div>
               </div>
 
               <span className="text-xs font-medium text-[#7c847b] dark:text-[#848c83]">Platform: Udemy</span>
@@ -236,21 +238,21 @@ export default function CourseDetailModal({
           </div>
         </div>
 
-        <div className="px-5 sm:px-6 py-3.5 bg-[#f5f8f2] dark:bg-[#121512] border-t border-[#e6ece0] dark:border-[#1e231e] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-[#f5f8f2] dark:bg-[#121512] border-t border-[#e6ece0] dark:border-[#1e231e] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 shrink-0">
           {expired ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#eaeee7] dark:bg-[#222722] text-[#666e65] dark:text-[#9ca39b]">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#eaeee7] dark:bg-[#222722] text-[#666e65] dark:text-[#9ca39b] whitespace-nowrap w-fit">
               <span className="w-1.5 h-1.5 rounded-full bg-[#8c948b]" /> {t.modalStatusExpired}
             </span>
           ) : (
             <span
               key={course.slotsLeft}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold animate-slot-bump ${slotColor}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold animate-slot-bump whitespace-nowrap w-fit ${slotColor}`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} /> {t.modalStatusSlots(course.slotsLeft)}
             </span>
           )}
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={onShare}
@@ -272,7 +274,7 @@ export default function CourseDetailModal({
                 href={course.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold bg-[#2a3029] hover:bg-[#353d34] text-white flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold bg-[#2a3029] hover:bg-[#353d34] text-white flex flex-1 sm:flex-none items-center justify-center gap-1.5 active:scale-95 transition-all"
               >
                 <span>{t.modalViewUdemy}</span>
               </a>
@@ -281,7 +283,7 @@ export default function CourseDetailModal({
                 href={course.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 shadow-sm flex flex-1 sm:flex-none items-center justify-center gap-1.5 active:scale-95 transition-all"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                   <path
@@ -296,7 +298,7 @@ export default function CourseDetailModal({
               <a
                 href="#"
                 onClick={handleLockedEnroll}
-                className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold bg-[#dde3d7] dark:bg-[#232823] text-[#757d74] dark:text-[#848c83] cursor-not-allowed flex items-center justify-center gap-1.5 transition-all"
+                className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold bg-[#dde3d7] dark:bg-[#232823] text-[#757d74] dark:text-[#848c83] cursor-not-allowed flex flex-1 sm:flex-none items-center justify-center gap-1.5 transition-all"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                   <path

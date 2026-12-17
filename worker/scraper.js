@@ -1596,11 +1596,11 @@ async function runScraper(pool) {
       }
     }
 
-    // Hapus label "Baru" setelah 24 jam
+    // Hapus label "Baru" setelah 6 jam
     await pool.query(`
       UPDATE courses
       SET is_new = FALSE
-      WHERE created_at < NOW() - INTERVAL '24 hours' AND is_new = TRUE
+      WHERE created_at < NOW() - INTERVAL '6 hours' AND is_new = TRUE
     `);
 
     // Tandai kursus berusia > 4 hari sebagai Kedaluwarsa
