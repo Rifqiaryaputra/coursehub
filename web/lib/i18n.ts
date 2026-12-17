@@ -46,6 +46,7 @@ export type Dictionary = {
   languages: Record<string, string>;
   levels: Record<string, string>;
   badgeExpired: string;
+  badgeSoldOut: string;
   badgeNew: string;
   badgeLimitedFree: string;
   badgeFreeTrial: string;
@@ -74,6 +75,7 @@ export type Dictionary = {
   modalPromoExpired: string;
   modalLifetime: string;
   modalStatusExpired: string;
+  modalStatusSoldOut: string;
   modalStatusSlots: (slots: number) => string;
   modalStudents: (raw: string | number | null | undefined) => string;
   modalDuration: (hours: number) => string;
@@ -149,6 +151,7 @@ export const I18N: Record<Lang, Dictionary> = {
       Expert: 'Mahir',
     },
     badgeExpired: 'Kedaluwarsa',
+    badgeSoldOut: 'Kuota Habis',
     badgeNew: 'BARU',
     badgeLimitedFree: 'Gratis Terbatas',
     badgeFreeTrial: 'Uji Coba Gratis',
@@ -217,7 +220,8 @@ export const I18N: Record<Lang, Dictionary> = {
     modalPromoFree: '100% Gratis',
     modalPromoExpired: 'Kedaluwarsa',
     modalLifetime: 'Akses Seumur Hidup',
-    modalStatusExpired: 'Kuota kupon habis',
+    modalStatusExpired: 'Kupon kedaluwarsa',
+    modalStatusSoldOut: 'Kuota kupon habis',
     modalStatusSlots: (slots) => `Tersisa ${slots} slot kupon`,
     modalStudents: (raw) => formatStudentCount(raw, 'id'),
     modalDuration: (hours) => `${hours} jam`,
@@ -291,6 +295,7 @@ export const I18N: Record<Lang, Dictionary> = {
       Expert: 'Expert',
     },
     badgeExpired: 'Expired',
+    badgeSoldOut: 'Sold Out',
     badgeNew: 'NEW',
     badgeLimitedFree: 'Limited Free',
     badgeFreeTrial: 'Free Trial',
@@ -359,7 +364,8 @@ export const I18N: Record<Lang, Dictionary> = {
     modalPromoFree: '100% Free',
     modalPromoExpired: 'Expired',
     modalLifetime: 'Lifetime Access',
-    modalStatusExpired: 'Coupon slots exhausted',
+    modalStatusExpired: 'Coupon expired',
+    modalStatusSoldOut: 'Coupon slots full',
     modalStatusSlots: (slots) => `${slots} coupon slots left`,
     modalStudents: (raw) => formatStudentCount(raw, 'en'),
     modalDuration: (hours) => `${hours} hrs`,

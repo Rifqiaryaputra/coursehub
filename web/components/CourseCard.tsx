@@ -118,7 +118,7 @@ export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
       {expired ? (
         <div className="absolute inset-0 z-10 bg-[#495148]/55 dark:bg-[#0c0e0c]/70 backdrop-blur-[1.5px] flex items-center justify-center pointer-events-none">
           <span className="text-white text-lg sm:text-xl font-extrabold tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
-            {t.badgeExpired}
+            {course.platform === 'udemy' && course.slotsLeft === 0 ? t.badgeSoldOut : t.badgeExpired}
           </span>
         </div>
       ) : null}

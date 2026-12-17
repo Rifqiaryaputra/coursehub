@@ -75,6 +75,7 @@ export default function CourseDetailModal({
   const expired = isCoursera
     ? Boolean(course.isExpired)
     : Boolean(course.isExpired) || Number(course.slotsLeft ?? 0) <= 0;
+  const soldOut = !isCoursera && course.slotsLeft === 0;
   const isLow = course.slotsLeft <= 20;
   const slotColor = isLow
     ? 'bg-amber-100/90 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'
@@ -130,7 +131,7 @@ export default function CourseDetailModal({
                     : 'bg-matcha-400 text-obsidian-950'
               }`}
             >
-              {isCoursera ? accessLabel : expired ? t.modalPromoExpired : t.modalPromoFree}
+              {isCoursera ? accessLabel : expired ? (soldOut ? t.badgeSoldOut : t.badgeExpired) : t.modalPromoFree}
             </span>
           </div>
 
@@ -340,7 +341,7 @@ export default function CourseDetailModal({
             </span>
           ) : expired ? (
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#eaeee7] dark:bg-[#222722] text-[#666e65] dark:text-[#9ca39b] whitespace-nowrap w-fit shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#8c948b]" /> {t.modalStatusExpired}
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8c948b]" /> {soldOut ? t.badgeSoldOut : t.badgeExpired}
             </span>
           ) : (
             <span
