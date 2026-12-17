@@ -3,6 +3,14 @@ export type Course = {
   dbId: number | null;
   type: string;
   platform: string;
+  accessType: string;
+  provider: string | null;
+  sourceUrl: string | null;
+  certificateInfo: {
+    id: string | null;
+    en: string | null;
+  };
+  lastVerifiedAt: string | null;
   title: string;
   description: {
     id: string;
@@ -33,6 +41,12 @@ export type CourseRow = {
   slug: string;
   type: string | null;
   platform?: string | null;
+  access_type?: string | null;
+  provider?: string | null;
+  source_url?: string | null;
+  certificate_info_id?: string | null;
+  certificate_info_en?: string | null;
+  last_verified_at?: string | null;
   title: string;
   description_id: string | null;
   description_en: string | null;

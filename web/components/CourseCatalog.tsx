@@ -46,6 +46,8 @@ export default function CourseCatalog({ initialCourses }: Props) {
   const [courses, setCourses] = useState<Course[]>(initialCourses);
   const [lang, setLang] = useState<Lang>('id');
   const [search, setSearch] = useState('');
+  const [platformFilter, setPlatformFilter] = useState<'all' | 'udemy' | 'coursera'>('all');
+  const [platformOpen, setPlatformOpen] = useState(false);
   const [category, setCategory] = useState<string>('All');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -54,6 +56,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
   const [toast, setToast] = useState({ message: '', visible: false });
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const platformMenuRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const t = I18N[lang];
@@ -94,6 +97,24 @@ export default function CourseCatalog({ initialCourses }: Props) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!platformOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!platformMenuRef.current?.contains(e.target as Node)) {
+        setPlatformOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPlatformOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [platformOpen]);
+
   const activeCourse = selectedId ? courses.find((course) => course.id === selectedId) || null : null;
 
   useEffect(() => {
@@ -112,17 +133,21 @@ export default function CourseCatalog({ initialCourses }: Props) {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return courses.filter((course) => {
+      if (platformFilter !== 'all' && (course.platform || 'udemy').toLowerCase() !== platformFilter) {
+        return false;
+      }
       if (category !== 'All' && course.category !== category) return false;
       if (q) {
         const inTitle = course.title.toLowerCase().includes(q);
         const inInstructor = course.instructor.toLowerCase().includes(q);
+        const inProvider = (course.provider || '').toLowerCase().includes(q);
         const inDescId = (course.description.id || '').toLowerCase().includes(q);
         const inDescEn = (course.description.en || '').toLowerCase().includes(q);
-        if (!inTitle && !inInstructor && !inDescId && !inDescEn) return false;
+        if (!inTitle && !inInstructor && !inProvider && !inDescId && !inDescEn) return false;
       }
       return true;
     });
-  }, [courses, search, category]);
+  }, [courses, search, category, platformFilter]);
 
   const totalItems = filtered.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
@@ -151,6 +176,8 @@ export default function CourseCatalog({ initialCourses }: Props) {
 
   const resetAllFilters = () => {
     setSearch('');
+    setPlatformFilter('all');
+    setPlatformOpen(false);
     setCategory('All');
     setPage(1);
     setSelectedId(null);
@@ -269,11 +296,11 @@ export default function CourseCatalog({ initialCourses }: Props) {
           </p>
         </section>
 
-        <section style={{ animationDelay: '140ms' }} className="animate-fade-up mb-7 space-y-4">
+        <section style={{ animationDelay: '140ms' }} className="animate-fade-up relative z-30 mb-7 space-y-4">
           <div className="max-w-2xl mx-auto">
-            <div className="relative w-full group">
+            <div className="flex items-center gap-1.5 h-12 pl-4 pr-1.5 rounded-2xl bg-white dark:bg-[#161a16] border border-[#e3e9dd] dark:border-[#242a24] shadow-[0_3px_16px_rgba(20,23,20,0.05)] focus-within:ring-2 focus-within:ring-matcha-400/70">
               <svg
-                className="w-4 h-4 text-[#848c83] group-focus-within:text-forest-600 dark:group-focus-within:text-matcha-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"
+                className="w-4 h-4 shrink-0 text-[#848c83]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -291,14 +318,14 @@ export default function CourseCatalog({ initialCourses }: Props) {
                   setPage(1);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-12 pl-11 pr-11 text-sm rounded-2xl bg-white dark:bg-[#161a16] text-[#141714] dark:text-[#f2f4f1] placeholder-[#848c83] shadow-[0_2px_14px_rgba(20,23,20,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] focus:outline-none focus:ring-2 focus:ring-matcha-400/70 transition-all"
+                className="flex-1 min-w-0 h-full bg-transparent text-sm text-[#141714] dark:text-[#f2f4f1] placeholder-[#848c83] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={clearSearchInput}
                 aria-label={t.clearSearchTitle}
                 title={t.clearSearchTitle}
-                className={`group/clear absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#eef2e9] dark:bg-[#232823] hover:bg-red-50 dark:hover:bg-red-500/15 text-[#5c635b] dark:text-[#b2b9b1] hover:text-red-600 dark:hover:text-red-400 items-center justify-center active:scale-90 transition-all duration-200 ${
+                className={`group/clear shrink-0 w-7 h-7 rounded-full bg-[#eef2e9] dark:bg-[#232823] hover:bg-red-50 dark:hover:bg-red-500/15 text-[#5c635b] dark:text-[#b2b9b1] hover:text-red-600 dark:hover:text-red-400 items-center justify-center active:scale-90 transition-all duration-200 ${
                   search.length > 0 ? 'flex' : 'hidden'
                 }`}
               >
@@ -306,29 +333,100 @@ export default function CourseCatalog({ initialCourses }: Props) {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
+
+              <span aria-hidden="true" className="w-px h-6 bg-[#e3e9dd] dark:bg-[#242a24] shrink-0" />
+
+              <div ref={platformMenuRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPlatformOpen((open) => !open)}
+                  aria-haspopup="listbox"
+                  aria-expanded={platformOpen}
+                  title={t.platformFilterTitle}
+                  className="h-9 min-w-[104px] sm:min-w-[132px] px-2.5 rounded-xl text-xs font-semibold text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#f1f5ec] dark:hover:bg-[#1e231e] flex items-center justify-between gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <span>
+                    {platformFilter === 'all'
+                      ? t.allPlatforms
+                      : platformFilter === 'udemy'
+                        ? t.platformUdemy
+                        : t.platformCoursera}
+                  </span>
+                  <svg
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${platformOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+
+                {platformOpen ? (
+                  <div
+                    role="listbox"
+                    aria-label={t.platformFilterTitle}
+                    className="absolute right-0 top-[calc(100%+8px)] z-50 w-44 py-1 rounded-xl bg-white dark:bg-[#161a16] border border-[#e3e9dd] dark:border-[#242a24] shadow-[0_12px_32px_rgba(20,23,20,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden"
+                  >
+                    {(
+                      [
+                        { value: 'all', label: t.allPlatforms },
+                        { value: 'udemy', label: t.platformUdemy },
+                        { value: 'coursera', label: t.platformCoursera },
+                      ] as const
+                    ).map((option) => {
+                      const active = platformFilter === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            setPlatformFilter(option.value);
+                            setPlatformOpen(false);
+                            setPage(1);
+                          }}
+                          className={`w-full h-9 px-3 flex items-center justify-between gap-2 text-xs font-semibold transition-colors ${
+                            active
+                              ? 'bg-[#f1f5ec] dark:bg-[#1e231e] text-[#141714] dark:text-[#f2f4f1]'
+                              : 'text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#f6f8f3] dark:hover:bg-[#1b201b]'
+                          }`}
+                        >
+                          <span>{option.label}</span>
+                          {active ? (
+                            <span className="text-forest-600 dark:text-matcha-400" aria-hidden="true">
+                              ✓
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {CATEGORIES.map((cat) => {
-                const active = category === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => selectCategory(cat)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition-all ${
-                      active
-                        ? 'bg-matcha-400 text-obsidian-950 shadow-sm'
-                        : 'bg-white dark:bg-[#161a16] text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#e7ede1] dark:hover:bg-[#222722] shadow-[0_1px_6px_rgba(20,23,20,0.04)]'
-                    }`}
-                  >
-                    {translateCategory(lang, cat)}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex flex-nowrap items-center sm:justify-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1">
+            {CATEGORIES.map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => selectCategory(cat)}
+                  className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition-all ${
+                    active
+                      ? 'bg-matcha-400 text-obsidian-950 shadow-sm'
+                      : 'bg-white dark:bg-[#161a16] text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#e7ede1] dark:hover:bg-[#222722] shadow-[0_1px_6px_rgba(20,23,20,0.04)]'
+                  }`}
+                >
+                  {translateCategory(lang, cat)}
+                </button>
+              );
+            })}
           </div>
         </section>
 

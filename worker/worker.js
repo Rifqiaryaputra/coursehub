@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const cron = require('node-cron');
 const { Pool } = require('pg');
 const { runScraper } = require('./scraper');
+const { runCourseraScraper } = require('./courseraScraper');
 const { sendTelegramDigest } = require('./telegramDigest');
 
 const PORT = Number(process.env.WORKER_PORT || 4000);
@@ -31,8 +32,18 @@ function safeEqualSecret(provided, expected) {
 async function ensureSchema() {
   await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS shared_to_tg BOOLEAN DEFAULT FALSE');
   await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS shared_to_tg_at TIMESTAMPTZ NULL');
-  await pool.query("ALTER TABLE courses ADD COLUMN IF NOT EXISTS platform VARCHAR(30) DEFAULT 'udemy'");
+  await pool.query("ALTER TABLE courses ADD COLUMN IF NOT EXISTS platform VARCHAR(30) NOT NULL DEFAULT 'udemy'");
+  await pool.query("ALTER TABLE courses ADD COLUMN IF NOT EXISTS access_type VARCHAR(30) NOT NULL DEFAULT 'full_free'");
+  await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS provider VARCHAR(150)');
+  await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS source_url TEXT');
+  await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS certificate_info_id TEXT');
+  await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS certificate_info_en TEXT');
   await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMPTZ NULL');
+  await pool.query("ALTER TABLE courses ALTER COLUMN platform SET DEFAULT 'udemy'");
+  await pool.query('UPDATE courses SET platform = $1 WHERE platform IS NULL', ['udemy']);
+  await pool.query("ALTER TABLE courses ALTER COLUMN access_type SET DEFAULT 'full_free'");
+  await pool.query('ALTER TABLE courses ALTER COLUMN platform SET NOT NULL');
+  await pool.query('ALTER TABLE courses ALTER COLUMN coupon_code DROP NOT NULL');
 }
 
 let digestRunning = false;
@@ -67,6 +78,17 @@ function triggerScraper(reason) {
     });
 }
 
+function triggerCourseraScraper(reason) {
+  console.log(`[COURSERA] Trigger (${reason})`);
+  runCourseraScraper(pool)
+    .then((summary) => {
+      if (!summary?.skipped) console.log('[COURSERA] Ringkasan:', summary);
+    })
+    .catch((err) => {
+      console.error('[COURSERA] Gagal dijalankan:', err.message);
+    });
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'worker:4000'}`);
   const sendJson = (status, payload, extraHeaders = {}) => {
@@ -90,6 +112,7 @@ const server = http.createServer((req, res) => {
     }
 
     triggerScraper('http');
+    triggerCourseraScraper('http');
     return sendJson(202, { status: 'accepted', message: 'Scraper dijadwalkan berjalan' });
   }
 
@@ -113,6 +136,7 @@ const task = cron.schedule(
   '*/15 * * * *',
   () => {
     triggerScraper('cron');
+    triggerCourseraScraper('cron');
   },
   { timezone: process.env.TZ || 'Asia/Jakarta' }
 );
@@ -145,6 +169,11 @@ server.listen(PORT, '0.0.0.0', () => {
   setTimeout(() => {
     triggerScraper('initial');
   }, 5000);
+
+  // Coursera berjalan terpisah agar kegagalan salah satu scraper tidak menghentikan yang lain
+  setTimeout(() => {
+    triggerCourseraScraper('initial');
+  }, 7000);
 });
 
 function shutdown(signal) {

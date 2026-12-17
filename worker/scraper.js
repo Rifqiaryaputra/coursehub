@@ -1676,28 +1676,31 @@ async function runScraper(pool) {
       WHERE created_at < NOW() - INTERVAL '6 hours' AND is_new = TRUE
     `);
 
-    // Tandai kursus berusia > 4 hari sebagai Kedaluwarsa
+    // Tandai kursus Udemy berusia > 4 hari sebagai Kedaluwarsa (kursus Coursera tidak memakai kuota kupon)
     await pool.query(`
       UPDATE courses
       SET is_expired = TRUE, slots_left = 0
-      WHERE created_at < NOW() - INTERVAL '4 days' AND is_expired = FALSE
+      WHERE platform = 'udemy'
+        AND created_at < NOW() - INTERVAL '4 days' AND is_expired = FALSE
     `);
 
     // Hapus kursus kedaluwarsa yang sudah lebih dari 7 hari
     const delRes = await pool.query(`
       DELETE FROM courses
-      WHERE is_expired = TRUE
+      WHERE platform = 'udemy'
+        AND is_expired = TRUE
         AND created_at < NOW() - INTERVAL '7 days'
     `);
     if (delRes.rowCount > 0) {
       console.log(`[SCRAPER] Cleanup: ${delRes.rowCount} kursus kedaluwarsa lama dihapus.`);
     }
 
-    // Sinkronkan kursus yang slotnya sudah habis agar selalu berstatus kedaluwarsa
+    // Sinkronkan kursus Udemy yang slotnya sudah habis agar selalu berstatus kedaluwarsa
     await pool.query(`
       UPDATE courses
       SET is_expired = TRUE
-      WHERE COALESCE(slots_left, 0) <= 0 AND is_expired = FALSE
+      WHERE platform = 'udemy'
+        AND COALESCE(slots_left, 0) <= 0 AND is_expired = FALSE
     `);
 
     console.log(

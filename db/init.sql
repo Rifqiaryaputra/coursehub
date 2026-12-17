@@ -17,15 +17,34 @@ CREATE TABLE IF NOT EXISTS courses (
   is_new BOOLEAN DEFAULT TRUE,
   is_expired BOOLEAN DEFAULT FALSE,
   slots_left INTEGER DEFAULT 100,
-  coupon_code VARCHAR(100) NOT NULL,
+  coupon_code VARCHAR(100),
   image TEXT NOT NULL,
   url TEXT NOT NULL,
-  platform VARCHAR(30) DEFAULT 'udemy',
+  platform VARCHAR(30) NOT NULL DEFAULT 'udemy',
+  access_type VARCHAR(30) NOT NULL DEFAULT 'full_free',
+  provider VARCHAR(150),
+  source_url TEXT,
+  certificate_info_id TEXT,
+  certificate_info_en TEXT,
   last_verified_at TIMESTAMPTZ NULL,
   shared_to_tg BOOLEAN DEFAULT FALSE,
   shared_to_tg_at TIMESTAMPTZ NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Migrasi non-breaking untuk database yang sudah berjalan (data Udemy lama tetap aman)
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS platform VARCHAR(30) NOT NULL DEFAULT 'udemy';
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS access_type VARCHAR(30) NOT NULL DEFAULT 'full_free';
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS provider VARCHAR(150);
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS source_url TEXT;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS certificate_info_id TEXT;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS certificate_info_en TEXT;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMPTZ NULL;
+ALTER TABLE courses ALTER COLUMN platform SET DEFAULT 'udemy';
+UPDATE courses SET platform = 'udemy' WHERE platform IS NULL;
+ALTER TABLE courses ALTER COLUMN platform SET NOT NULL;
+ALTER TABLE courses ALTER COLUMN access_type SET DEFAULT 'full_free';
+ALTER TABLE courses ALTER COLUMN coupon_code DROP NOT NULL;
 
 -- Data contoh awal agar API langsung terisi saat pertama kali dites
 INSERT INTO courses (

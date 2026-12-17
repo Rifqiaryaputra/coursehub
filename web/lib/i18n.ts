@@ -37,12 +37,23 @@ export type Dictionary = {
   heroSubtitle: string;
   searchPlaceholder: string;
   clearSearchTitle: string;
+  allPlatforms: string;
+  platformUdemy: string;
+  platformCoursera: string;
+  platformFilterTitle: string;
   allCategories: string;
   categories: Record<string, string>;
   languages: Record<string, string>;
   levels: Record<string, string>;
   badgeExpired: string;
   badgeNew: string;
+  badgeLimitedFree: string;
+  badgeFreeTrial: string;
+  accessFullFree: string;
+  accessLimitedFree: string;
+  accessFreeTrial: string;
+  accessFullFreeDesc: string;
+  accessLimitedFreeDesc: string;
   emptyTitle: string;
   emptyDesc: string;
   emptyDbTitle: string;
@@ -76,6 +87,11 @@ export type Dictionary = {
   modalCopyBtn: string;
   modalCopiedBtn: string;
   modalInstructorLabel: string;
+  modalProviderLabel: string;
+  modalCertificateLabel: string;
+  modalCourseraAudit: string;
+  modalOpenCoursera: string;
+  modalNoRatingTitle: string;
   modalEnrollLocked: string;
   modalEnrollFree: string;
   modalViewUdemy: string;
@@ -97,8 +113,12 @@ export const I18N: Record<Lang, Dictionary> = {
     heroAccent: 'Tanpa Biaya',
     heroSubtitle:
       'Kumpulan kupon kursus Udemy 100% gratis yang diperbarui otomatis setiap hari. Salin kodenya dan klaim akses seumur hidup sebelum kuota habis.',
-    searchPlaceholder: 'Cari judul kursus atau instruktur...',
+    searchPlaceholder: 'Cari judul kursus, instruktur, atau institusi...',
     clearSearchTitle: 'Hapus pencarian',
+    allPlatforms: 'Semua Platform',
+    platformUdemy: 'Udemy',
+    platformCoursera: 'Coursera',
+    platformFilterTitle: 'Filter platform',
     allCategories: 'Semua Kategori',
     categories: {
       Business: 'Bisnis',
@@ -130,6 +150,13 @@ export const I18N: Record<Lang, Dictionary> = {
     },
     badgeExpired: 'Kedaluwarsa',
     badgeNew: 'BARU',
+    badgeLimitedFree: 'Gratis Terbatas',
+    badgeFreeTrial: 'Uji Coba Gratis',
+    accessFullFree: 'Gratis Penuh',
+    accessLimitedFree: 'Gratis Terbatas',
+    accessFreeTrial: 'Uji Coba Gratis',
+    accessFullFreeDesc: 'Seluruh materi belajar dapat diakses gratis tanpa batas waktu dan tanpa kartu kredit.',
+    accessLimitedFreeDesc: 'Materi video dapat dipelajari gratis dalam mode audit tanpa kartu kredit. Sertifikat bersifat opsional dan berbayar.',
     emptyTitle: 'Tidak ada kursus ditemukan',
     emptyDesc: 'Coba ubah kata kunci pencarian atau pilih kategori lain.',
     emptyDbTitle: 'Belum ada data kursus di database',
@@ -199,6 +226,11 @@ export const I18N: Record<Lang, Dictionary> = {
     modalCopyBtn: 'Salin Kode',
     modalCopiedBtn: 'Tersalin',
     modalInstructorLabel: 'Instruktur:',
+    modalProviderLabel: 'Institusi:',
+    modalCertificateLabel: 'Sertifikat:',
+    modalCourseraAudit: 'Akses Audit Gratis',
+    modalOpenCoursera: 'Buka di Coursera ↗',
+    modalNoRatingTitle: 'Belum ada penilaian',
     modalEnrollLocked: 'Salin Kode Dulu',
     modalEnrollFree: 'Daftar Gratis',
     modalViewUdemy: 'Lihat di Udemy',
@@ -218,8 +250,12 @@ export const I18N: Record<Lang, Dictionary> = {
     heroAccent: 'For Free',
     heroSubtitle:
       'A collection of 100% free Udemy course coupons updated automatically every day. Copy the code and claim lifetime access before slots run out.',
-    searchPlaceholder: 'Search course title or instructor...',
+    searchPlaceholder: 'Search course title, instructor, or institution...',
     clearSearchTitle: 'Clear search',
+    allPlatforms: 'All Platforms',
+    platformUdemy: 'Udemy',
+    platformCoursera: 'Coursera',
+    platformFilterTitle: 'Filter platform',
     allCategories: 'All Categories',
     categories: {
       Business: 'Business',
@@ -251,6 +287,13 @@ export const I18N: Record<Lang, Dictionary> = {
     },
     badgeExpired: 'Expired',
     badgeNew: 'NEW',
+    badgeLimitedFree: 'Limited Free',
+    badgeFreeTrial: 'Free Trial',
+    accessFullFree: 'Full Free',
+    accessLimitedFree: 'Limited Free',
+    accessFreeTrial: 'Free Trial',
+    accessFullFreeDesc: 'All learning materials are accessible for free with no time limit and no credit card required.',
+    accessLimitedFreeDesc: 'Video lectures can be audited for free without a credit card. Certificates are optional and paid.',
     emptyTitle: 'No courses found',
     emptyDesc: 'Try adjusting your search keywords or selecting another category.',
     emptyDbTitle: 'No courses in database yet',
@@ -320,6 +363,11 @@ export const I18N: Record<Lang, Dictionary> = {
     modalCopyBtn: 'Copy Code',
     modalCopiedBtn: 'Copied',
     modalInstructorLabel: 'Instructor:',
+    modalProviderLabel: 'Provider:',
+    modalCertificateLabel: 'Certificate:',
+    modalCourseraAudit: 'Free Audit Access',
+    modalOpenCoursera: 'Open on Coursera ↗',
+    modalNoRatingTitle: 'No rating yet',
     modalEnrollLocked: 'Copy Code First',
     modalEnrollFree: 'Enroll Free',
     modalViewUdemy: 'View on Udemy',

@@ -38,14 +38,14 @@ export async function POST(
       `UPDATE courses
        SET slots_left = GREATEST(slots_left - 1, 0),
            is_expired = CASE WHEN slots_left - 1 <= 0 THEN TRUE ELSE is_expired END
-       WHERE id = $1 AND is_expired = FALSE
+       WHERE id = $1 AND platform = 'udemy' AND is_expired = FALSE
        RETURNING id, slots_left, is_expired`,
       [courseId]
     );
 
     if (result.rowCount === 0) {
       return NextResponse.json(
-        { error: 'Kursus tidak ditemukan atau sudah kedaluwarsa' },
+        { error: 'Kursus Udemy tidak ditemukan atau sudah kedaluwarsa' },
         { status: 404 }
       );
     }
