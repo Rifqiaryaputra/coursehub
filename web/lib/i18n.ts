@@ -106,13 +106,13 @@ export type Dictionary = {
 
 export const I18N: Record<Lang, Dictionary> = {
   id: {
-    pageTitle: 'CourseHub — Katalog Kursus Gratis',
+    pageTitle: 'CourseHub — Katalog Kursus Gratis (Udemy & Coursera)',
     navWa: 'Grup WA',
     themeTitle: 'Ganti Tema',
     heroLead: 'Belajar Skill Baru',
     heroAccent: 'Tanpa Biaya',
     heroSubtitle:
-      'Kumpulan kupon kursus Udemy 100% gratis yang diperbarui otomatis setiap hari. Salin kodenya dan klaim akses seumur hidup sebelum kuota habis.',
+      'Kumpulan kursus 100% gratis dari Udemy & Coursera yang diperbarui otomatis setiap hari. Salin kupon atau akses langsung sebelum kuota habis.',
     searchPlaceholder: 'Cari judul kursus, instruktur, atau institusi...',
     clearSearchTitle: 'Hapus pencarian',
     allPlatforms: 'Semua Platform',
@@ -198,13 +198,18 @@ export const I18N: Record<Lang, Dictionary> = {
           'Untuk kursus video berbayar yang diklaim menggunakan kupon 100% gratis, Anda tetap mendapatkan Certificate of Completion resmi dari Udemy setelah menyelesaikan seluruh materi (kecuali untuk kategori Practice Test yang memang tidak menyediakan sertifikat dari Udemy).',
       },
       {
-        question: 'Seberapa sering daftar kupon kursus di CourseHub diperbarui?',
+        question: 'Seberapa sering daftar kursus di CourseHub diperbarui?',
         answer:
-          'Sistem kami memindai dan memvalidasi ketersediaan kupon aktif secara otomatis setiap 15 menit sepanjang hari, sehingga Anda selalu mendapatkan daftar kursus gratis terbaru yang masih tersedia.',
+          'Kupon kursus Udemy dipindai dan divalidasi ulang secara otomatis setiap 15 menit, sedangkan katalog kursus gratis Coursera diperbarui setiap 8 jam sekali agar tetap segar dan akurat.',
+      },
+      {
+        question: 'Apa perbedaan kursus Udemy dan Coursera di CourseHub?',
+        answer:
+          'Kursus Udemy menggunakan kode kupon 100% gratis berkuota terbatas (berlaku seumur hidup setelah diklaim). Kursus Coursera merupakan akses gratis atau mode audit resmi tanpa perlu kode kupon dan tanpa kartu kredit—cukup klik "Buka di Coursera".',
       },
     ],
     footerDesc:
-      'Kumpulan kupon kursus Udemy 100% gratis yang diperbarui otomatis setiap hari sebelum kuota habis.',
+      'Kumpulan kursus 100% gratis dari Udemy & Coursera yang diperbarui otomatis setiap hari.',
     footerWaBtn: 'Grup WhatsApp',
     footerTopBtn: 'Ke Atas',
     footerLeft: '© 2026 CourseHub. Seluruh hak cipta dilindungi.',
@@ -243,13 +248,13 @@ export const I18N: Record<Lang, Dictionary> = {
     toastApiError: 'Gagal memuat data dari server.',
   },
   en: {
-    pageTitle: 'CourseHub — Free Courses Catalog',
+    pageTitle: 'CourseHub — Free Courses Catalog (Udemy & Coursera)',
     navWa: 'WA Group',
     themeTitle: 'Toggle Theme',
     heroLead: 'Learn New Skills',
     heroAccent: 'For Free',
     heroSubtitle:
-      'A collection of 100% free Udemy course coupons updated automatically every day. Copy the code and claim lifetime access before slots run out.',
+      'A collection of 100% free courses from Udemy & Coursera updated automatically every day. Copy coupons or access directly before slots run out.',
     searchPlaceholder: 'Search course title, instructor, or institution...',
     clearSearchTitle: 'Clear search',
     allPlatforms: 'All Platforms',
@@ -335,13 +340,18 @@ export const I18N: Record<Lang, Dictionary> = {
           'For standard video courses claimed via a 100% off coupon, you still receive an official Udemy Certificate of Completion upon finishing all lectures (excluding Practice Test courses, which do not include certificates on Udemy).',
       },
       {
-        question: 'How often are course coupons updated on CourseHub?',
+        question: 'How often are courses updated on CourseHub?',
         answer:
-          'Our system automatically scans and verifies active coupon availability every 15 minutes around the clock, ensuring you always get the freshest available free courses.',
+          'Udemy course coupons are automatically scanned and re-verified every 15 minutes, while the free Coursera catalog is updated every 8 hours to keep everything fresh and accurate.',
+      },
+      {
+        question: 'What is the difference between Udemy and Coursera courses on CourseHub?',
+        answer:
+          'Udemy courses use limited-quota 100% off coupon codes (lifetime access once redeemed). Coursera courses offer official free or audit access with no coupon code and no credit card required—just click "Open on Coursera".',
       },
     ],
     footerDesc:
-      'A collection of 100% free Udemy course coupons updated automatically every day before slots run out.',
+      'A collection of 100% free courses from Udemy & Coursera updated automatically every day.',
     footerWaBtn: 'WhatsApp Group',
     footerTopBtn: 'Back to Top',
     footerLeft: '© 2026 CourseHub. All rights reserved.',
