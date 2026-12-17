@@ -41,6 +41,20 @@ export default function CourseDetailModal({
     highlightTimer.current = setTimeout(() => setHighlightCoupon(false), 900);
   };
 
+  const enrollmentUrl = (() => {
+    if ((course.platform || 'udemy') !== 'udemy') return course.url;
+    const rawUrl = String(course.url || '');
+    let slug = '';
+    try {
+      const parsed = new URL(rawUrl);
+      slug = parsed.pathname.match(/^\/course\/([^/?#]+)/i)?.[1] || '';
+    } catch {
+      slug = rawUrl.match(/udemy\.com\/course\/([^/?#]+)/i)?.[1] || '';
+    }
+    const canonical = slug ? `https://www.udemy.com/course/${slug}/` : rawUrl.split('?')[0];
+    return `${canonical}?couponCode=${encodeURIComponent(course.couponCode)}`;
+  })();
+
   const expired = Boolean(course.isExpired) || Number(course.slotsLeft ?? 0) <= 0;
   const isLow = course.slotsLeft <= 20;
   const slotColor = isLow
@@ -280,7 +294,7 @@ export default function CourseDetailModal({
               </a>
             ) : copied ? (
               <a
-                href={course.url}
+                href={enrollmentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 shadow-sm flex flex-1 sm:flex-none items-center justify-center gap-1.5 active:scale-95 transition-all"

@@ -23,6 +23,7 @@ export function mapDbCourse(row: CourseRow, index: number): Course {
     id: String(row.id),
     dbId: row.id,
     type: row.type || 'course',
+    platform: row.platform || 'udemy',
     title,
     description: {
       id: row.description_id || row.description_en || '',

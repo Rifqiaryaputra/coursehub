@@ -1338,6 +1338,7 @@ async function fetchFromTelegramChannels(limit = 14) {
 async function enrichCourseData(course, existingRow = null) {
   const merged = {
     slug: course.slug || createSlug(course.udemySlug || course.title),
+    platform: 'udemy',
     type: /practice\s*test|exam\s*prep|mock\s*test|certification\s*test/i.test(course.title) ? 'practice' : 'course',
     title: course.title,
     description_en: course.description_en || 'Learn practical skills with this 100% free Udemy course.',
@@ -1432,7 +1433,8 @@ async function enrichCourseData(course, existingRow = null) {
 
   const fallbackImage = `https://placehold.co/640x360/1e2a1d/b8df9b?text=${encodeURIComponent(String(merged.title || 'Free Course').slice(0, 22))}`;
   merged.image = sanitizeHttpsUrl(merged.image, fallbackImage);
-  merged.url = sanitizeHttpsUrl(merged.url, '');
+  const canonicalSlug = extractUdemySlug(merged.url) || course.udemySlug || merged.slug;
+  merged.url = sanitizeHttpsUrl(buildCanonicalUdemyUrl(canonicalSlug, merged.coupon_code, merged.url), '');
   if (!merged.url) {
     console.warn(`[VALIDASI] Dilewati: URL kursus bukan https valid (${course.udemySlug}).`);
     return null;
@@ -1441,6 +1443,65 @@ async function enrichCourseData(course, existingRow = null) {
   merged.slots_left = Math.max(0, Math.round(Number(merged.slots_left) || 0));
   if (merged.slots_left <= 0) merged.is_expired = true;
   return merged;
+}
+
+/* =====================================================================
+ * RE-VALIDASI BERKALA KURSUS AKTIF DI DATABASE
+ * ===================================================================== */
+
+async function revalidateActiveCourses(pool, maxCheck = 30) {
+  let checked = 0;
+  let expired = 0;
+  let stillActive = 0;
+
+  const res = await pool.query(
+    `SELECT id, slug, url, coupon_code
+     FROM courses
+     WHERE platform = 'udemy' AND is_expired = FALSE
+     ORDER BY last_verified_at ASC NULLS FIRST
+     LIMIT $1`,
+    [maxCheck]
+  );
+
+  for (const row of res.rows) {
+    const slug = extractUdemySlug(row.url) || row.slug;
+    try {
+      const live = await syncWithUdemyLive(slug, row.coupon_code);
+      checked++;
+
+      if (live && live.is_expired === true) {
+        await pool.query(
+          `UPDATE courses
+           SET is_expired = TRUE, slots_left = 0, last_verified_at = NOW()
+           WHERE id = $1`,
+          [row.id]
+        );
+        expired++;
+      } else if (live && live.is_expired === false) {
+        const slots = Number.isFinite(Number(live.slots_left)) && Number(live.slots_left) > 0
+          ? Math.min(1000, Math.round(Number(live.slots_left)))
+          : null;
+        const canonicalUrl = buildCanonicalUdemyUrl(slug, row.coupon_code, row.url);
+        await pool.query(
+          `UPDATE courses
+           SET slots_left = COALESCE($2, slots_left),
+               url = COALESCE(NULLIF($3, ''), url),
+               last_verified_at = NOW()
+           WHERE id = $1`,
+          [row.id, slots, canonicalUrl]
+        );
+        stillActive++;
+      }
+    } catch (err) {
+      console.warn(`[REVALIDASI] Gagal cek ${slug}:`, err.message);
+    }
+    await sleep(300);
+  }
+
+  console.log(
+    `[REVALIDASI] Selesai. Dicek: ${checked} (Masih aktif: ${stillActive}, Kedaluwarsa: ${expired})`
+  );
+  return { checked, active: stillActive, expired };
 }
 
 /* =====================================================================
@@ -1458,6 +1519,13 @@ async function runScraper(pool) {
 
   try {
     console.log('[SCRAPER] Memulai pipeline 6 sumber (CourseSoup, FreeCourseToday, UponCourse, DiscUdemy, Real.Discount, Telegram)...');
+
+    // Re-validasi kupon aktif lama langsung ke Udemy agar status kedaluwarsa selalu akurat
+    try {
+      await revalidateActiveCourses(pool, 30);
+    } catch (err) {
+      console.warn('[REVALIDASI] Gagal menjalankan re-validasi kursus aktif:', err.message);
+    }
 
     // Muat cache terjemahan dari DB
     const existingMap = new Map();
@@ -1512,11 +1580,13 @@ async function runScraper(pool) {
           `INSERT INTO courses (
             slug, type, title, description_id, description_en, category, instructor,
             rating, duration, language, level, students_num,
-            highlights_id, highlights_en, is_new, is_expired, slots_left, coupon_code, image, url
+            highlights_id, highlights_en, is_new, is_expired, slots_left, coupon_code, image, url,
+            platform, last_verified_at
           ) VALUES (
             $1, $2, $3, $4, $5, $6, $7,
             $8, $9, $10, $11, $12,
-            $13::jsonb, $14::jsonb, $15, $16, $17, $18, $19, $20
+            $13::jsonb, $14::jsonb, $15, $16, $17, $18, $19, $20,
+            $21, NOW()
           )
           ON CONFLICT (slug) DO UPDATE SET
             type = EXCLUDED.type,
@@ -1534,6 +1604,8 @@ async function runScraper(pool) {
             highlights_en = EXCLUDED.highlights_en,
             image = EXCLUDED.image,
             url = EXCLUDED.url,
+            platform = EXCLUDED.platform,
+            last_verified_at = NOW(),
             coupon_code = EXCLUDED.coupon_code,
             is_expired = EXCLUDED.is_expired OR (
               CASE
@@ -1585,6 +1657,7 @@ async function runScraper(pool) {
             c.coupon_code,
             c.image,
             c.url,
+            c.platform || 'udemy',
           ]
         );
 
@@ -1636,4 +1709,4 @@ async function runScraper(pool) {
   }
 }
 
-module.exports = { runScraper };
+module.exports = { runScraper, revalidateActiveCourses };

@@ -31,6 +31,8 @@ function safeEqualSecret(provided, expected) {
 async function ensureSchema() {
   await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS shared_to_tg BOOLEAN DEFAULT FALSE');
   await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS shared_to_tg_at TIMESTAMPTZ NULL');
+  await pool.query("ALTER TABLE courses ADD COLUMN IF NOT EXISTS platform VARCHAR(30) DEFAULT 'udemy'");
+  await pool.query('ALTER TABLE courses ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMPTZ NULL');
 }
 
 let digestRunning = false;

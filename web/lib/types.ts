@@ -2,6 +2,7 @@ export type Course = {
   id: string;
   dbId: number | null;
   type: string;
+  platform: string;
   title: string;
   description: {
     id: string;
@@ -31,6 +32,7 @@ export type CourseRow = {
   id: number;
   slug: string;
   type: string | null;
+  platform?: string | null;
   title: string;
   description_id: string | null;
   description_en: string | null;

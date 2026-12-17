@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS courses (
   coupon_code VARCHAR(100) NOT NULL,
   image TEXT NOT NULL,
   url TEXT NOT NULL,
+  platform VARCHAR(30) DEFAULT 'udemy',
+  last_verified_at TIMESTAMPTZ NULL,
   shared_to_tg BOOLEAN DEFAULT FALSE,
   shared_to_tg_at TIMESTAMPTZ NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
