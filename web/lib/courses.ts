@@ -5,8 +5,10 @@ import type { CourseRow } from './types';
 export async function getCourses(): Promise<CourseRow[]> {
   const result = await pool.query<CourseRow>(
     `SELECT * FROM courses
-     ORDER BY (is_expired OR COALESCE(slots_left, 0) <= 0) ASC, created_at DESC
-     LIMIT 200`
+     WHERE is_expired = FALSE
+        OR created_at >= NOW() - INTERVAL '4 days'
+     ORDER BY created_at DESC
+     LIMIT 500`
   );
   return result.rows.map(sanitizeCourseRow);
 }
