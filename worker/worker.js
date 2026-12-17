@@ -110,7 +110,7 @@ const server = http.createServer((req, res) => {
 });
 
 const task = cron.schedule(
-  '*/30 * * * *',
+  '*/15 * * * *',
   () => {
     triggerScraper('cron');
   },

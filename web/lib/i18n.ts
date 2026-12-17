@@ -173,7 +173,7 @@ export const I18N: Record<Lang, Dictionary> = {
       {
         question: 'Seberapa sering daftar kupon kursus di CourseHub diperbarui?',
         answer:
-          'Sistem kami memindai dan memvalidasi ketersediaan kupon aktif secara otomatis setiap 30 menit sepanjang hari, sehingga Anda selalu mendapatkan daftar kursus gratis terbaru yang masih tersedia.',
+          'Sistem kami memindai dan memvalidasi ketersediaan kupon aktif secara otomatis setiap 15 menit sepanjang hari, sehingga Anda selalu mendapatkan daftar kursus gratis terbaru yang masih tersedia.',
       },
     ],
     footerDesc:
@@ -259,7 +259,7 @@ export const I18N: Record<Lang, Dictionary> = {
     emptyReloadBtn: 'Reload',
     prevBtn: 'Previous',
     nextBtn: 'Next',
-    faqEyebrow: 'FREQUENTLY ASKED QUESTIONS',
+    faqEyebrow: 'FAQ',
     faqTitle: 'Frequently Asked Questions',
     faqItems: [
       {
@@ -294,7 +294,7 @@ export const I18N: Record<Lang, Dictionary> = {
       {
         question: 'How often are course coupons updated on CourseHub?',
         answer:
-          'Our system automatically scans and verifies active coupon availability every 30 minutes around the clock, ensuring you always get the freshest available free courses.',
+          'Our system automatically scans and verifies active coupon availability every 15 minutes around the clock, ensuring you always get the freshest available free courses.',
       },
     ],
     footerDesc:
