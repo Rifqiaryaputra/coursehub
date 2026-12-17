@@ -1610,6 +1610,16 @@ async function runScraper(pool) {
       WHERE created_at < NOW() - INTERVAL '4 days' AND is_expired = FALSE
     `);
 
+    // Hapus kursus kedaluwarsa yang sudah lebih dari 7 hari
+    const delRes = await pool.query(`
+      DELETE FROM courses
+      WHERE is_expired = TRUE
+        AND created_at < NOW() - INTERVAL '7 days'
+    `);
+    if (delRes.rowCount > 0) {
+      console.log(`[SCRAPER] Cleanup: ${delRes.rowCount} kursus kedaluwarsa lama dihapus.`);
+    }
+
     // Sinkronkan kursus yang slotnya sudah habis agar selalu berstatus kedaluwarsa
     await pool.query(`
       UPDATE courses

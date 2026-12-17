@@ -174,7 +174,7 @@ export const I18N: Record<Lang, Dictionary> = {
       },
     ],
     footerDesc:
-      'Agregasi kupon kursus Udemy 100% gratis secara otomatis setiap hari sebelum kuota habis.',
+      'Kumpulan kupon kursus Udemy 100% gratis yang diperbarui otomatis setiap hari sebelum kuota habis.',
     footerWaBtn: 'Grup WhatsApp',
     footerTopBtn: 'Ke Atas',
     footerLeft: '© 2026 CourseHub. Seluruh hak cipta dilindungi.',
@@ -293,7 +293,7 @@ export const I18N: Record<Lang, Dictionary> = {
       },
     ],
     footerDesc:
-      'Automated 100% free Udemy course coupon aggregator updated daily before quotas run out.',
+      'A collection of 100% free Udemy course coupons updated automatically every day before slots run out.',
     footerWaBtn: 'WhatsApp Group',
     footerTopBtn: 'Back to Top',
     footerLeft: '© 2026 CourseHub. All rights reserved.',
