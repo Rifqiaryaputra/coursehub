@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 const SITE_URL = 'https://course.boocyn.my.id';
-const SITE_TITLE = 'CourseHub — Katalog Kursus Gratis';
+const SITE_TITLE = 'CourseHub — Katalog Kursus Gratis (Udemy & Coursera)';
 const SITE_DESCRIPTION =
-  'Kumpulan kupon kursus Udemy 100% gratis yang diperbarui otomatis setiap hari. Salin kode kupon dan klaim akses seumur hidup sebelum kuota habis.';
+  'Kumpulan kupon kursus Udemy 100% gratis dan kursus gratis Coursera tanpa kartu kredit yang diperbarui otomatis setiap hari.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     'kursus gratis',
     'kupon udemy gratis',
     'udemy free courses',
+    'kursus coursera gratis',
+    'coursera free courses',
     'kursus online gratis',
     'coupon udemy 100% off',
     'CourseHub',
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
         url: 'https://placehold.co/1200x630/1e2a1d/b8df9b?text=CourseHub',
         width: 1200,
         height: 630,
-        alt: 'CourseHub — Katalog Kursus Gratis',
+        alt: 'CourseHub — Katalog Kursus Gratis (Udemy & Coursera)',
       },
     ],
   },
