@@ -263,7 +263,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
 
           <p
             style={{ animationDelay: '80ms' }}
-            className="animate-fade-up mt-3.5 max-w-xl mx-auto text-sm sm:text-base text-[#5c635b] dark:text-[#9ca39b] leading-relaxed"
+            className="animate-fade-up mt-3.5 max-w-2xl mx-auto text-sm sm:text-base text-[#5c635b] dark:text-[#9ca39b] leading-relaxed text-balance"
           >
             {t.heroSubtitle}
           </p>

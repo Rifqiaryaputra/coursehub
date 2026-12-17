@@ -56,7 +56,7 @@ export default function Footer({ t }: Props) {
           </div>
         </div>
 
-        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#7c847b] dark:text-[#788077]">
+        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5c635b] dark:text-[#9ca39b]">
           <span>{t.footerLeft}</span>
           <span>{t.footerRight}</span>
         </div>

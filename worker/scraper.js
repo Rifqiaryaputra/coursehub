@@ -228,7 +228,7 @@ function normalizeLevel(rawLevel = '') {
   return 'All Levels';
 }
 
-function parseRating(val, fallback = 4.5) {
+function parseRating(val, fallback = 0) {
   const num = Number(String(val ?? '').replace(/[^0-9.]/g, ''));
   if (!Number.isFinite(num) || num <= 0 || num > 5) {
     return Number(fallback).toFixed(2);
@@ -760,7 +760,7 @@ async function syncWithUdemyLive(udemySlug, couponCode) {
     title: cleanText(meta.title || '', 150),
     description_en: cleanText(meta.headline || '', 260),
     instructor: cleanText(instructors, 140),
-    rating: parseRating(meta.avg_rating_recent || meta.avg_rating || meta.rating, 4.5),
+    rating: parseRating(meta.avg_rating_recent || meta.avg_rating || meta.rating, 0),
     students_num: String(Number(meta.num_subscribers || 0)),
     duration: durationVal,
     language: normalizeLanguage(meta.locale?.simple_english_title || meta.locale?.title || meta.locale?.locale),
@@ -826,7 +826,7 @@ async function syncWithUdemyLive(udemySlug, couponCode) {
 /**
  * Helper pembuat item kandidat standar sebelum masuk ke tahap validasi Udemy.
  */
-function createCandidate({ source, udemyUrl, title = '', desc = '', category = '', image = '', language = 'English', rating = '4.50', duration = '3.0', students_num = '0', instructor = 'Udemy Instructor' }) {
+function createCandidate({ source, udemyUrl, title = '', desc = '', category = '', image = '', language = 'English', rating = '0', duration = '3.0', students_num = '0', instructor = 'Udemy Instructor' }) {
   const udemySlug = extractUdemySlug(udemyUrl);
   const couponCode = extractCouponCode(udemyUrl);
   if (!udemySlug || !couponCode) return null;
@@ -843,7 +843,7 @@ function createCandidate({ source, udemyUrl, title = '', desc = '', category = '
     description_en: cleanText(desc || 'Learn practical skills with this 100% free Udemy course.', 260),
     category: normalizeCategory(category || safeTitle),
     instructor: cleanText(instructor || 'Udemy Instructor', 120),
-    rating: parseRating(rating, 4.5),
+    rating: parseRating(rating, 0),
     duration: parseDuration(duration, 3.0),
     language: normalizeLanguage(language || 'English'),
     level: 'All Levels',
@@ -1344,7 +1344,7 @@ async function enrichCourseData(course, existingRow = null) {
     description_id: '',
     category: course.category || 'IT & Software',
     instructor: course.instructor || 'Udemy Instructor',
-    rating: parseRating(course.rating, 4.5),
+    rating: parseRating(course.rating, 0),
     duration: parseDuration(course.duration, 3.0),
     language: normalizeLanguage(course.language || 'English'),
     level: normalizeLevel(course.level || 'All Levels'),
@@ -1374,7 +1374,7 @@ async function enrichCourseData(course, existingRow = null) {
   if (live.title) merged.title = live.title;
   if (live.description_en) merged.description_en = live.description_en;
   if (live.instructor) merged.instructor = live.instructor;
-  if (live.rating) merged.rating = live.rating;
+  if (live.rating !== null && live.rating !== undefined) merged.rating = live.rating;
   if (live.students_num) merged.students_num = live.students_num;
   if (live.duration) merged.duration = live.duration;
   if (live.language) merged.language = live.language;

@@ -42,6 +42,7 @@ export type Dictionary = {
   languages: Record<string, string>;
   levels: Record<string, string>;
   badgeExpired: string;
+  ratingNew: string;
   emptyTitle: string;
   emptyDesc: string;
   emptyDbTitle: string;
@@ -66,6 +67,7 @@ export type Dictionary = {
   modalStudents: (raw: string | number | null | undefined) => string;
   modalDuration: (hours: number) => string;
   modalLabelRating: string;
+  modalNoRating: string;
   modalLabelDuration: string;
   modalLabelLanguage: string;
   modalLabelLevel: string;
@@ -127,6 +129,7 @@ export const I18N: Record<Lang, Dictionary> = {
       Expert: 'Mahir',
     },
     badgeExpired: 'Kedaluwarsa',
+    ratingNew: 'Baru',
     emptyTitle: 'Tidak ada kursus ditemukan',
     emptyDesc: 'Coba ubah kata kunci pencarian atau pilih kategori lain.',
     emptyDbTitle: 'Belum ada data kursus di database',
@@ -187,6 +190,7 @@ export const I18N: Record<Lang, Dictionary> = {
     modalStudents: (raw) => formatStudentCount(raw, 'id'),
     modalDuration: (hours) => `${hours} jam`,
     modalLabelRating: 'Penilaian',
+    modalNoRating: 'Belum ada',
     modalLabelDuration: 'Durasi',
     modalLabelLanguage: 'Bahasa',
     modalLabelLevel: 'Tingkat',
@@ -246,6 +250,7 @@ export const I18N: Record<Lang, Dictionary> = {
       Expert: 'Expert',
     },
     badgeExpired: 'Expired',
+    ratingNew: 'New',
     emptyTitle: 'No courses found',
     emptyDesc: 'Try adjusting your search keywords or selecting another category.',
     emptyDbTitle: 'No courses in database yet',
@@ -306,6 +311,7 @@ export const I18N: Record<Lang, Dictionary> = {
     modalStudents: (raw) => formatStudentCount(raw, 'en'),
     modalDuration: (hours) => `${hours} hrs`,
     modalLabelRating: 'Rating',
+    modalNoRating: 'No rating',
     modalLabelDuration: 'Duration',
     modalLabelLanguage: 'Language',
     modalLabelLevel: 'Level',

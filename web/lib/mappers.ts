@@ -30,7 +30,7 @@ export function mapDbCourse(row: CourseRow, index: number): Course {
     },
     category: row.category || 'IT & Software',
     instructor: row.instructor || 'Udemy Instructor',
-    rating: Number(row.rating ?? 4.5),
+    rating: Number(row.rating ?? 0),
     duration: Number(row.duration ?? 3.0),
     language: row.language || 'English',
     level: row.level || 'All Levels',

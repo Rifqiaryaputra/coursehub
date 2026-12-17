@@ -159,7 +159,7 @@ export default function CourseDetailModal({
             <div className="text-center py-2.5 px-2 rounded-xl bg-[#f3f6ef] dark:bg-[#1d221d]">
               <span className="block text-[11px] text-[#7c847b] dark:text-[#848c83] mb-0.5">{t.modalLabelRating}</span>
               <span className="text-xs sm:text-sm font-bold text-[#141714] dark:text-[#f2f4f1]">
-                ★ {Number(course.rating).toFixed(2)}
+                {Number(course.rating) > 0 ? `★ ${Number(course.rating).toFixed(2)}` : t.modalNoRating}
               </span>
             </div>
             <div className="text-center py-2.5 px-2 rounded-xl bg-[#f3f6ef] dark:bg-[#1d221d]">
