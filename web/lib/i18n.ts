@@ -55,9 +55,9 @@ export type Dictionary = {
   accessFreeTrial: string;
   accessFullFreeDesc: string;
   accessLimitedFreeDesc: string;
-  emptyBadge: string;
   emptyTitle: string;
   emptyDesc: string;
+  emptyTip: string;
   emptyDbTitle: string;
   emptyDbDesc: string;
   emptyResetBtn: string;
@@ -161,9 +161,9 @@ export const I18N: Record<Lang, Dictionary> = {
     accessFreeTrial: 'Uji Coba Gratis',
     accessFullFreeDesc: 'Seluruh materi belajar dapat diakses gratis tanpa batas waktu dan tanpa kartu kredit.',
     accessLimitedFreeDesc: 'Materi video dapat dipelajari gratis dalam mode audit tanpa kartu kredit. Sertifikat bersifat opsional dan berbayar.',
-    emptyBadge: 'DATA KOSONG',
     emptyTitle: 'Tidak ada kursus ditemukan',
     emptyDesc: 'Coba ubah kata kunci pencarian atau pilih kategori lain.',
+    emptyTip: 'Tip: gunakan kata kunci yang lebih umum atau pilih platform/kategori lain.',
     emptyDbTitle: 'Belum ada data kursus di database',
     emptyDbDesc: 'Scraper sedang mengambil kupon terbaru. Tunggu beberapa detik lalu klik Muat Ulang.',
     emptyResetBtn: 'Tampilkan Semua Kursus',
@@ -306,9 +306,9 @@ export const I18N: Record<Lang, Dictionary> = {
     accessFreeTrial: 'Free Trial',
     accessFullFreeDesc: 'All learning materials are accessible for free with no time limit and no credit card required.',
     accessLimitedFreeDesc: 'Video lectures can be audited for free without a credit card. Certificates are optional and paid.',
-    emptyBadge: 'NO RESULTS',
     emptyTitle: 'No courses found',
     emptyDesc: 'Try adjusting your search keywords or selecting another category.',
+    emptyTip: 'Tip: try broader keywords or choose another platform/category.',
     emptyDbTitle: 'No courses in database yet',
     emptyDbDesc: 'The scraper is fetching fresh coupons. Wait a few seconds and click Reload.',
     emptyResetBtn: 'Show All Courses',

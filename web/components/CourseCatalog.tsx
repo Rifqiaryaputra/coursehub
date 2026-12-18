@@ -462,24 +462,25 @@ export default function CourseCatalog({ initialCourses }: Props) {
         </section>
 
         {isEmpty ? (
-          <section className="py-14 sm:py-16 px-4 text-center max-w-lg mx-auto">
-            <CourseHubMascot variant="empty" className="w-48 h-40 mx-auto mb-2" />
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-matcha-300/70 dark:border-matcha-400/25 bg-matcha-100 dark:bg-matcha-400/15 text-forest-700 dark:text-matcha-300 text-[11px] font-bold tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-forest-600 dark:bg-matcha-400" aria-hidden="true" />
-              {t.emptyBadge}
-            </span>
-            <h3 className="mt-3 text-lg sm:text-xl font-bold text-[#141714] dark:text-[#f2f4f1] mb-1.5">
-              {courses.length === 0 ? t.emptyDbTitle : t.emptyTitle}
-            </h3>
-            <p className="text-sm text-[#5c635b] dark:text-[#9ca39b] max-w-md mx-auto leading-relaxed mb-5">
-              {courses.length === 0 ? t.emptyDbDesc : t.emptyDesc}
-            </p>
-            <div className="flex items-center justify-center gap-2.5 flex-wrap">
+          <section className="max-w-3xl mx-auto py-12 sm:py-16 px-4 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 text-center md:text-left">
+            <CourseHubMascot
+              variant="empty"
+              className="w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 shrink-0"
+            />
+
+            <div className="flex flex-col items-center md:items-start max-w-md">
+              <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#141714] dark:text-[#f2f4f1]">
+                {courses.length === 0 ? t.emptyDbTitle : t.emptyTitle}
+              </h3>
+              <p className="mt-2.5 text-sm sm:text-[15px] text-[#5c635b] dark:text-[#9ca39b] leading-relaxed">
+                {courses.length === 0 ? t.emptyDbDesc : t.emptyDesc}
+              </p>
+
               {courses.length === 0 ? (
                 <button
                   type="button"
                   onClick={reloadCourses}
-                  className="px-5 h-10 rounded-xl bg-[#eef2e9] dark:bg-[#1e231e] hover:bg-[#e3e9dc] dark:hover:bg-[#272d27] text-[#141714] dark:text-[#f2f4f1] text-sm font-semibold transition-colors active:scale-[0.97]"
+                  className="mt-6 inline-flex items-center justify-center gap-2 h-11 px-7 rounded-xl bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 text-sm font-bold shadow-[0_4px_16px_rgba(152,203,116,0.35)] hover:shadow-[0_6px_22px_rgba(152,203,116,0.45)] active:scale-[0.97] transition-all duration-200"
                 >
                   {t.emptyReloadBtn}
                 </button>
@@ -487,11 +488,13 @@ export default function CourseCatalog({ initialCourses }: Props) {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="px-5 h-10 rounded-xl bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 text-sm font-bold shadow-[0_4px_16px_rgba(152,203,116,0.35)] transition-colors active:scale-[0.97]"
+                  className="mt-6 inline-flex items-center justify-center gap-2 h-11 px-7 rounded-xl bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 text-sm font-bold shadow-[0_4px_16px_rgba(152,203,116,0.35)] hover:shadow-[0_6px_22px_rgba(152,203,116,0.45)] active:scale-[0.97] transition-all duration-200"
                 >
                   {t.emptyResetBtn}
                 </button>
               )}
+
+              <p className="mt-5 text-xs text-[#7c847b] dark:text-[#6f776e]">{t.emptyTip}</p>
             </div>
           </section>
         ) : null}

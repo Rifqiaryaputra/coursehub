@@ -8,10 +8,10 @@ type Props = {
   reset: () => void;
 };
 
-export default function ErrorPage({ error, reset }: Props) {
+export default function ErrorPage({ error }: Props) {
   useEffect(() => {
     console.error('[CourseHub] Terjadi error pada halaman:', error);
   }, [error]);
 
-  return <ErrorStatePage kind="500" onRetry={reset} />;
+  return <ErrorStatePage kind="500" />;
 }

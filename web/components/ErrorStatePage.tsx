@@ -8,30 +8,25 @@ import type { Lang } from '@/lib/i18n';
 type ErrorKind = '404' | '500' | '503';
 
 type Copy = {
-  badge: string;
   title: string;
   desc: string;
   primary: string;
-  secondary?: string;
   tip: string;
 };
 
 type Props = {
   kind: ErrorKind;
-  onRetry?: () => void;
 };
 
 const COPY: Record<ErrorKind, Record<Lang, Copy>> = {
   '404': {
     id: {
-      badge: 'ERROR 404',
       title: 'Waduh, halamannya nyasar!',
       desc: 'Halaman yang kamu cari tidak ada, sudah dipindahkan, atau tautannya salah ketik.',
       primary: 'Kembali ke Beranda',
       tip: 'Tip: cek ulang alamat URL atau mulai dari katalog kursus gratis di beranda.',
     },
     en: {
-      badge: 'ERROR 404',
       title: 'Oops, page not found!',
       desc: "The page you're looking for doesn't exist, has been moved, or the link is mistyped.",
       primary: 'Back to Home',
@@ -40,32 +35,26 @@ const COPY: Record<ErrorKind, Record<Lang, Copy>> = {
   },
   '500': {
     id: {
-      badge: 'ERROR 500',
       title: 'Ups, ada gangguan di server!',
       desc: 'Sistem kami sedang mengalami kendala saat memproses permintaanmu. Coba muat ulang sebentar lagi, ya.',
-      primary: 'Coba Lagi',
-      secondary: 'Kembali ke Beranda',
+      primary: 'Kembali ke Beranda',
       tip: 'Jika masalah berlanjut, tunggu beberapa saat lalu muat ulang halaman ini.',
     },
     en: {
-      badge: 'ERROR 500',
       title: 'Oops, something went wrong on the server!',
       desc: 'Our system ran into a problem while processing your request. Please try again in a moment.',
-      primary: 'Try Again',
-      secondary: 'Back to Home',
+      primary: 'Back to Home',
       tip: 'If the problem persists, wait a moment and reload this page.',
     },
   },
   '503': {
     id: {
-      badge: 'MAINTENANCE',
       title: 'Sedang perawatan sebentar',
       desc: 'Kami sedang merapikan sistem dan memperbarui katalog kursus. Halaman akan segera kembali normal.',
       primary: 'Kembali ke Beranda',
       tip: 'Terima kasih sudah menunggu. Kupon terbaru akan segera hadir lagi.',
     },
     en: {
-      badge: 'MAINTENANCE',
       title: 'Back shortly — under maintenance',
       desc: "We're tuning things up and refreshing the course catalog. Everything will be back to normal shortly.",
       primary: 'Back to Home',
@@ -74,28 +63,16 @@ const COPY: Record<ErrorKind, Record<Lang, Copy>> = {
   },
 };
 
-const BADGE_STYLES: Record<ErrorKind, string> = {
-  '404':
-    'bg-matcha-100 text-forest-700 border-matcha-300/70 dark:bg-matcha-400/15 dark:text-matcha-300 dark:border-matcha-400/25',
-  '500':
-    'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/25',
-  '503':
-    'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/25',
-};
-
-const BADGE_DOT: Record<ErrorKind, string> = {
-  '404': 'bg-forest-600 dark:bg-matcha-400',
-  '500': 'bg-rose-500 dark:bg-rose-400',
-  '503': 'bg-amber-500 dark:bg-amber-400',
+const CODE_COLOR: Record<ErrorKind, string> = {
+  '404': 'text-forest-700 dark:text-matcha-400',
+  '500': 'text-rose-500 dark:text-rose-400',
+  '503': 'text-amber-500 dark:text-amber-400',
 };
 
 const PRIMARY_BTN =
-  'inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 text-sm font-bold shadow-[0_4px_16px_rgba(152,203,116,0.35)] hover:shadow-[0_6px_22px_rgba(152,203,116,0.45)] active:scale-[0.97] transition-all duration-200';
+  'inline-flex items-center justify-center gap-2 h-11 px-7 rounded-xl bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 text-sm font-bold shadow-[0_4px_16px_rgba(152,203,116,0.35)] hover:shadow-[0_6px_22px_rgba(152,203,116,0.45)] active:scale-[0.97] transition-all duration-200';
 
-const SECONDARY_BTN =
-  'inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-white dark:bg-[#1a1f1a] border border-[#e2e8dc] dark:border-[#262c26] text-[#4d544c] dark:text-[#c8cfc6] hover:bg-[#eef2e9] dark:hover:bg-[#222822] text-sm font-semibold active:scale-[0.97] transition-all duration-200';
-
-export default function ErrorStatePage({ kind, onRetry }: Props) {
+export default function ErrorStatePage({ kind }: Props) {
   const [lang, setLang] = useState<Lang>('id');
 
   useEffect(() => {
@@ -207,7 +184,7 @@ export default function ErrorStatePage({ kind, onRetry }: Props) {
         </div>
       </header>
 
-      <main className="relative flex-1 flex items-center justify-center px-4 py-10 sm:py-16 overflow-hidden">
+      <main className="relative flex-1 flex items-center justify-center px-4 py-12 sm:py-16 overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-matcha-300/25 dark:bg-matcha-400/10 blur-3xl"
@@ -217,72 +194,42 @@ export default function ErrorStatePage({ kind, onRetry }: Props) {
           className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-forest-600/10 dark:bg-obsidian-800/60 blur-3xl"
         />
 
-        <section className="animate-fade-up relative w-full max-w-xl text-center">
-          <div className="relative mx-auto mb-3 w-56 sm:w-64">
+        <div className="animate-fade-up relative max-w-3xl w-full flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 text-center md:text-left">
+          <CourseHubMascot
+            variant={kind}
+            className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 shrink-0"
+          />
+
+          <div className="flex flex-col items-center md:items-start max-w-md">
             <div
               aria-hidden="true"
-              className="absolute inset-6 rounded-full bg-matcha-300/30 dark:bg-matcha-400/10 blur-2xl"
-            />
-            <CourseHubMascot variant={kind} className="relative w-full h-auto" />
+              className={`text-6xl sm:text-7xl md:text-8xl font-black leading-none tracking-tighter select-none mb-2 ${CODE_COLOR[kind]}`}
+            >
+              {kind}
+            </div>
+
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[#141714] dark:text-[#f2f4f1]">
+              {content.title}
+            </h1>
+
+            <p className="mt-2.5 text-sm sm:text-[15px] text-[#5c635b] dark:text-[#9ca39b] leading-relaxed">
+              {content.desc}
+            </p>
+
+            <Link href="/" className={`${PRIMARY_BTN} mt-6`}>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"
+                />
+              </svg>
+              {content.primary}
+            </Link>
+
+            <p className="mt-5 text-xs text-[#7c847b] dark:text-[#6f776e]">{content.tip}</p>
           </div>
-
-          <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold tracking-wider ${BADGE_STYLES[kind]}`}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${BADGE_DOT[kind]}`} aria-hidden="true" />
-            {content.badge}
-          </span>
-
-          <h1 className="mt-4 text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.15] text-[#141714] dark:text-[#f2f4f1] text-balance">
-            {content.title}
-          </h1>
-
-          <p className="mt-3 max-w-lg mx-auto text-sm sm:text-base text-[#5c635b] dark:text-[#9ca39b] leading-relaxed text-balance">
-            {content.desc}
-          </p>
-
-          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
-            {onRetry ? (
-              <>
-                <button type="button" onClick={onRetry} className={PRIMARY_BTN}>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M4 4v6h6M20 20v-6h-6M5.636 18.364a9 9 0 010-12.728M18.364 5.636a9 9 0 010 12.728"
-                    />
-                  </svg>
-                  {content.primary}
-                </button>
-                <Link href="/" className={SECONDARY_BTN}>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"
-                    />
-                  </svg>
-                  {content.secondary ?? 'Kembali ke Beranda'}
-                </Link>
-              </>
-            ) : (
-              <Link href="/" className={PRIMARY_BTN}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"
-                  />
-                </svg>
-                {content.primary}
-              </Link>
-            )}
-          </div>
-
-          <p className="mt-6 text-xs text-[#7a8279] dark:text-[#7f877e] leading-relaxed">
-            {content.tip}
-          </p>
-        </section>
+        </div>
       </main>
     </div>
   );
