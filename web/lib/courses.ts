@@ -13,3 +13,10 @@ export async function getCourses(): Promise<CourseRow[]> {
   );
   return result.rows.map(sanitizeCourseRow);
 }
+
+export async function getCourseById(id: number): Promise<CourseRow | null> {
+  await ensureCoursesSchema();
+  const result = await pool.query<CourseRow>('SELECT * FROM courses WHERE id = $1 LIMIT 1', [id]);
+  const row = result.rows[0];
+  return row ? sanitizeCourseRow(row) : null;
+}
