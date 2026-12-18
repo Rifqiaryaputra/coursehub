@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://course.boocyn.my.id/sitemap.xml

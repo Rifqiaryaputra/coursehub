@@ -4,7 +4,7 @@
  */
 
 const MAX_MESSAGE_LENGTH = 4000;
-const ENROLL_URL = 'https://course.boocyn.my.id';
+const ENROLL_URL = 'https://coursehub.web.id';
 const HASHTAGS = [
   '#freeonlinecourses',
   '#udemycourses',

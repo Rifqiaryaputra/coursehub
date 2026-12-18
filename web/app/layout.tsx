@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
+import { I18N } from '@/lib/i18n';
 import './globals.css';
 
-const SITE_URL = 'https://course.boocyn.my.id';
+const SITE_URL = 'https://coursehub.web.id';
 const SITE_TITLE = 'CourseHub — Katalog Kursus Gratis (Udemy & Coursera)';
 const SITE_DESCRIPTION =
   'Kumpulan kupon kursus Udemy 100% gratis dan kursus gratis Coursera tanpa kartu kredit yang diperbarui otomatis setiap hari.';
@@ -19,14 +20,43 @@ export const metadata: Metadata = {
     apple: '/logo_boocyn.png',
   },
   keywords: [
+    // Utama (ID)
+    'coursehub',
     'kursus gratis',
-    'kupon udemy gratis',
-    'udemy free courses',
-    'kursus coursera gratis',
-    'coursera free courses',
     'kursus online gratis',
-    'coupon udemy 100% off',
-    'CourseHub',
+    'kursus udemy gratis',
+    'kupon udemy gratis',
+    'kupon udemy 100% gratis',
+    'kode kupon udemy terbaru',
+    'kursus coursera gratis',
+    'belajar online gratis bersertifikat',
+    'kursus gratis bersertifikat',
+    'kelas gratis online',
+    'belajar skill baru gratis',
+    'udemy gratis hari ini',
+    'coursera gratis tanpa kartu kredit',
+    'katalog kursus gratis',
+    // Kategori Populer (ID)
+    'kursus programming gratis',
+    'kursus it gratis',
+    'kursus python gratis',
+    'kursus web development gratis',
+    'kursus desain gratis',
+    'kursus digital marketing gratis',
+    'kursus bisnis gratis',
+    'kursus excel gratis',
+    'kursus bahasa inggris gratis',
+    // Utama & Global (EN)
+    'free udemy coupons',
+    '100 off udemy coupons',
+    'udemy coupon codes daily',
+    'free udemy courses',
+    'free coursera courses',
+    'coursera audit free',
+    'free online courses with certificate',
+    'free courses catalog',
+    'learn new skills for free',
+    'daily free courses',
   ],
   alternates: {
     canonical: '/',
@@ -36,11 +66,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    type: 'website',
-    locale: 'id_ID',
-    alternateLocale: ['en_US'],
-    url: SITE_URL,
+    url: 'https://coursehub.web.id',
     siteName: 'CourseHub',
+    locale: 'id_ID',
+    type: 'website',
+    alternateLocale: ['en_US'],
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [
@@ -82,6 +112,32 @@ export const viewport: Viewport = {
 
 const themeInitScript = `try{if(localStorage.getItem('coursehub_theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}`;
 
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: 'CourseHub',
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      inLanguage: 'id-ID',
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${SITE_URL}/#faq`,
+      mainEntity: I18N.id.faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer.trim(),
+        },
+      })),
+    },
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" suppressHydrationWarning>
@@ -93,6 +149,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
       </head>
       <body className="font-sans bg-canvas-light bg-grid-light dark:bg-canvas-dark dark:bg-grid-dark bg-grid text-[#141714] dark:text-[#f2f4f1] transition-colors duration-200 antialiased min-h-screen flex flex-col">
         {children}

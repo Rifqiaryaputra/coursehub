@@ -2,7 +2,7 @@
 
 **CourseHub** adalah katalog kursus gratis dari **Udemy** (kupon 100% gratis) dan **Coursera** (akses gratis / mode audit tanpa kartu kredit) yang diperbarui secara otomatis setiap hari.
 
-🌐 **Live Demo:** [https://course.boocyn.my.id](https://course.boocyn.my.id)
+🌐 **Live Demo:** [https://coursehub.web.id](https://coursehub.web.id)
 
 ---
 
