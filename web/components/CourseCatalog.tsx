@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CourseCard from './CourseCard';
 import CourseDetailModal from './CourseDetailModal';
+import CourseHubMascot from './CourseHubMascot';
 import FAQ from './FAQ';
 import Footer from './Footer';
 import Navbar from './Navbar';
@@ -461,16 +462,16 @@ export default function CourseCatalog({ initialCourses }: Props) {
         </section>
 
         {isEmpty ? (
-          <section className="bg-white dark:bg-[#161a16] rounded-2xl py-16 px-4 text-center shadow-[0_2px_14px_rgba(20,23,20,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
-            <div className="w-12 h-12 mx-auto mb-3.5 rounded-2xl bg-matcha-100 dark:bg-matcha-400/15 text-forest-700 dark:text-matcha-300 flex items-center justify-center">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <h3 className="text-base font-bold text-[#141714] dark:text-[#f2f4f1] mb-1">
+          <section className="py-14 sm:py-16 px-4 text-center max-w-lg mx-auto">
+            <CourseHubMascot variant="empty" className="w-48 h-40 mx-auto mb-2" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-matcha-300/70 dark:border-matcha-400/25 bg-matcha-100 dark:bg-matcha-400/15 text-forest-700 dark:text-matcha-300 text-[11px] font-bold tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-forest-600 dark:bg-matcha-400" aria-hidden="true" />
+              {t.emptyBadge}
+            </span>
+            <h3 className="mt-3 text-lg sm:text-xl font-bold text-[#141714] dark:text-[#f2f4f1] mb-1.5">
               {courses.length === 0 ? t.emptyDbTitle : t.emptyTitle}
             </h3>
-            <p className="text-sm text-[#5c635b] dark:text-[#9ca39b] mb-4">
+            <p className="text-sm text-[#5c635b] dark:text-[#9ca39b] max-w-md mx-auto leading-relaxed mb-5">
               {courses.length === 0 ? t.emptyDbDesc : t.emptyDesc}
             </p>
             <div className="flex items-center justify-center gap-2.5 flex-wrap">
@@ -478,7 +479,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
                 <button
                   type="button"
                   onClick={reloadCourses}
-                  className="px-4 py-2 rounded-xl bg-[#eef2e9] dark:bg-[#1e231e] hover:bg-[#e3e9dc] dark:hover:bg-[#272d27] text-[#141714] dark:text-[#f2f4f1] text-sm font-semibold transition-colors"
+                  className="px-5 h-10 rounded-xl bg-[#eef2e9] dark:bg-[#1e231e] hover:bg-[#e3e9dc] dark:hover:bg-[#272d27] text-[#141714] dark:text-[#f2f4f1] text-sm font-semibold transition-colors active:scale-[0.97]"
                 >
                   {t.emptyReloadBtn}
                 </button>
@@ -486,7 +487,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="px-4 py-2 rounded-xl bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 text-sm font-semibold transition-colors"
+                  className="px-5 h-10 rounded-xl bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 text-sm font-bold shadow-[0_4px_16px_rgba(152,203,116,0.35)] transition-colors active:scale-[0.97]"
                 >
                   {t.emptyResetBtn}
                 </button>

@@ -55,6 +55,7 @@ export type Dictionary = {
   accessFreeTrial: string;
   accessFullFreeDesc: string;
   accessLimitedFreeDesc: string;
+  emptyBadge: string;
   emptyTitle: string;
   emptyDesc: string;
   emptyDbTitle: string;
@@ -160,6 +161,7 @@ export const I18N: Record<Lang, Dictionary> = {
     accessFreeTrial: 'Uji Coba Gratis',
     accessFullFreeDesc: 'Seluruh materi belajar dapat diakses gratis tanpa batas waktu dan tanpa kartu kredit.',
     accessLimitedFreeDesc: 'Materi video dapat dipelajari gratis dalam mode audit tanpa kartu kredit. Sertifikat bersifat opsional dan berbayar.',
+    emptyBadge: 'DATA KOSONG',
     emptyTitle: 'Tidak ada kursus ditemukan',
     emptyDesc: 'Coba ubah kata kunci pencarian atau pilih kategori lain.',
     emptyDbTitle: 'Belum ada data kursus di database',
@@ -304,6 +306,7 @@ export const I18N: Record<Lang, Dictionary> = {
     accessFreeTrial: 'Free Trial',
     accessFullFreeDesc: 'All learning materials are accessible for free with no time limit and no credit card required.',
     accessLimitedFreeDesc: 'Video lectures can be audited for free without a credit card. Certificates are optional and paid.',
+    emptyBadge: 'NO RESULTS',
     emptyTitle: 'No courses found',
     emptyDesc: 'Try adjusting your search keywords or selecting another category.',
     emptyDbTitle: 'No courses in database yet',
