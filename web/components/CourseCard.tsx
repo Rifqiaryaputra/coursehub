@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import type { Dictionary, Lang } from '@/lib/i18n';
-import { translateCategory } from '@/lib/i18n';
+import { translateCategory, translateLanguage } from '@/lib/i18n';
+import { buildCourseSlug } from '@/lib/slug';
 import type { Course } from '@/lib/types';
 import { FALLBACK_COURSE_IMAGE } from '@/lib/url';
 
@@ -10,12 +12,12 @@ type Props = {
   lang: Lang;
   t: Dictionary;
   index: number;
-  onOpen: (courseId: string) => void;
 };
 
-export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
+export default function CourseCard({ course, lang, t, index }: Props) {
   const localizedCat = translateCategory(lang, course.category);
   const localizedDesc = course.description[lang] || course.description.en || '';
+  const localizedLang = translateLanguage(lang, course.language);
   const staggerDelay = Math.min(index * 45, 360);
   const platform = (course.platform || 'udemy').toLowerCase();
   const isCoursera = platform === 'coursera';
@@ -27,16 +29,13 @@ export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
     : course.instructor || 'Udemy';
 
   return (
-    <article
-      onClick={() => onOpen(course.id)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpen(course.id);
-        }
+    <Link
+      href={`/course/${buildCourseSlug(course.title, course.id)}`}
+      onClick={() => {
+        try {
+          sessionStorage.setItem('coursehub_internal_nav', '1');
+        } catch {}
       }}
-      role="button"
-      tabIndex={0}
       style={{ animationDelay: `${staggerDelay}ms` }}
       className="animate-card-in group relative cursor-pointer bg-white dark:bg-[#161a16] rounded-2xl shadow-[0_2px_14px_rgba(20,23,20,0.05)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] hover:shadow-[0_14px_32px_rgba(20,23,20,0.09)] dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.55)] hover:-translate-y-1 transition-all duration-200 overflow-hidden flex flex-col focus:outline-none focus:ring-2 focus:ring-matcha-400/70"
     >
@@ -67,7 +66,6 @@ export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
           </span>
         </div>
 
-
         {course.isNew && !expired ? (
           <div className="absolute top-3 -right-8 rotate-45 w-28 text-center py-0.5 text-[10px] font-extrabold tracking-wider uppercase shadow-sm z-10 bg-forest-600 text-white dark:bg-matcha-400 dark:text-obsidian-950">
             {t.badgeNew}
@@ -92,7 +90,9 @@ export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
                 d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
               />
             </svg>
-            <span className="truncate">{footerName}</span>
+            <span className="truncate">
+              {footerName} · {localizedLang}
+            </span>
           </div>
           {Number(course.rating) > 0 ? (
             <div className="shrink-0 flex items-center gap-1 font-bold text-[#141714] dark:text-[#f2f4f1]">
@@ -122,6 +122,6 @@ export default function CourseCard({ course, lang, t, index, onOpen }: Props) {
           </span>
         </div>
       ) : null}
-    </article>
+    </Link>
   );
 }

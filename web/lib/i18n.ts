@@ -99,6 +99,24 @@ export type Dictionary = {
   modalEnrollFree: string;
   modalViewUdemy: string;
   modalShareTitle: string;
+  detailBreadcrumbCatalog: string;
+  detailNewRelease: string;
+  detailFreeStatus: string;
+  detailClaimTitle: string;
+  detailCopyBtn: string;
+  detailCopiedBtn: string;
+  detailCopyOpenUdemy: string;
+  detailOpenCoursera: string;
+  detailShareCourse: string;
+  detailPriceNote: string;
+  detailTelegramTitle: string;
+  detailTelegramDesc: string;
+  detailTelegramBtn: string;
+  detailRelatedTitle: (category: string) => string;
+  detailViewAll: string;
+  detailAccessLabel: string;
+  detailCertificateLabel: string;
+  toastShareCourseCopied: string;
   toastMustCopyFirst: string;
   toastCouponCopiedSlot: (code: string) => string;
   toastCouponCopiedAgain: (code: string) => string;
@@ -246,6 +264,24 @@ export const I18N: Record<Lang, Dictionary> = {
     modalEnrollFree: 'Daftar Gratis',
     modalViewUdemy: 'Lihat di Udemy',
     modalShareTitle: 'Bagikan kursus',
+    detailBreadcrumbCatalog: 'Katalog',
+    detailNewRelease: 'Baru dirilis',
+    detailFreeStatus: '100% Gratis',
+    detailClaimTitle: 'Klaim Kupon Gratis',
+    detailCopyBtn: 'Salin',
+    detailCopiedBtn: 'Tersalin',
+    detailCopyOpenUdemy: 'Salin Kode & Buka di Udemy',
+    detailOpenCoursera: 'Buka di Coursera',
+    detailShareCourse: 'Bagikan Tautan Kursus',
+    detailPriceNote: 'Cek kembali harga saat checkout dan pastikan harganya Rp 0 sebelum mendaftar.',
+    detailTelegramTitle: 'Dapatkan Kupon Terbaru',
+    detailTelegramDesc: 'Ikuti Channel Telegram CourseHub untuk update kupon gratis setiap hari.',
+    detailTelegramBtn: 'Gabung Channel Telegram',
+    detailRelatedTitle: (category) => `Kursus ${category} Gratis Lainnya`,
+    detailViewAll: 'Lihat semua →',
+    detailAccessLabel: 'Akses Kursus',
+    detailCertificateLabel: 'Sertifikat:',
+    toastShareCourseCopied: 'Tautan kursus berhasil disalin!',
     toastMustCopyFirst: 'Salin kode kupon terlebih dahulu sebelum mendaftar!',
     toastCouponCopiedSlot: (code) => `Kode ${code} disalin! Slot terpakai & tombol Daftar terbuka.`,
     toastCouponCopiedAgain: (code) => `Kode kupon ${code} berhasil disalin!`,
@@ -391,6 +427,24 @@ export const I18N: Record<Lang, Dictionary> = {
     modalEnrollFree: 'Enroll Free',
     modalViewUdemy: 'View on Udemy',
     modalShareTitle: 'Share course',
+    detailBreadcrumbCatalog: 'Catalog',
+    detailNewRelease: 'Newly released',
+    detailFreeStatus: '100% Free',
+    detailClaimTitle: 'Claim Free Coupon',
+    detailCopyBtn: 'Copy',
+    detailCopiedBtn: 'Copied',
+    detailCopyOpenUdemy: 'Copy Code & Open on Udemy',
+    detailOpenCoursera: 'Open on Coursera',
+    detailShareCourse: 'Share Course Link',
+    detailPriceNote: 'Check the price again at checkout and make sure it is Rp 0 before enrolling.',
+    detailTelegramTitle: 'Get Fresh Coupons',
+    detailTelegramDesc: 'Follow the CourseHub Telegram Channel for daily free coupon updates.',
+    detailTelegramBtn: 'Join Telegram Channel',
+    detailRelatedTitle: (category) => `More Free ${category} Courses`,
+    detailViewAll: 'View all →',
+    detailAccessLabel: 'Course Access',
+    detailCertificateLabel: 'Certificate:',
+    toastShareCourseCopied: 'Course link copied!',
     toastMustCopyFirst: 'Please copy the coupon code first before enrolling!',
     toastCouponCopiedSlot: (code) => `Code ${code} copied! Slot claimed & Enroll unlocked.`,
     toastCouponCopiedAgain: (code) => `Coupon code ${code} copied to clipboard!`,

@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import CourseCard from './CourseCard';
-import CourseDetailModal from './CourseDetailModal';
 import CourseHubMascot from './CourseHubMascot';
 import FAQ from './FAQ';
 import Footer from './Footer';
 import Navbar from './Navbar';
 import Toast from './Toast';
-import { copyText } from '@/lib/clipboard';
 import { CATEGORIES, I18N, translateCategory, type Lang } from '@/lib/i18n';
 import { mapDbCourse } from '@/lib/mappers';
 import type { Course, CourseRow } from '@/lib/types';
@@ -39,26 +38,61 @@ function getPageItems(current: number, total: number): PageItem[] {
   return items;
 }
 
+function categoryToSlug(category: string): string {
+  if (category === 'All') return '';
+  return category
+    .toLowerCase()
+    .replace(/&/g, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function slugToCategory(raw: string | null): string {
+  if (!raw) return 'All';
+  const value = raw.trim().toLowerCase();
+  const bySlug = CATEGORIES.find(
+    (cat) => cat !== 'All' && categoryToSlug(cat) === value
+  );
+  if (bySlug) return bySlug;
+  const byName = CATEGORIES.find((cat) => cat.toLowerCase() === value);
+  return byName || 'All';
+}
+
+function parsePageParam(raw: string | null): number {
+  if (!raw) return 1;
+  const value = Number(raw);
+  return Number.isInteger(value) && value > 0 ? value : 1;
+}
+
+function parsePlatformParam(raw: string | null): 'all' | 'udemy' | 'coursera' {
+  return raw === 'udemy' || raw === 'coursera' ? raw : 'all';
+}
+
 type Props = {
   initialCourses: Course[];
 };
 
 export default function CourseCatalog({ initialCourses }: Props) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [courses, setCourses] = useState<Course[]>(initialCourses);
   const [lang, setLang] = useState<Lang>('id');
-  const [search, setSearch] = useState('');
-  const [platformFilter, setPlatformFilter] = useState<'all' | 'udemy' | 'coursera'>('all');
+  const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
+  const [platformFilter, setPlatformFilter] = useState<'all' | 'udemy' | 'coursera'>(() =>
+    parsePlatformParam(searchParams.get('platform'))
+  );
   const [platformOpen, setPlatformOpen] = useState(false);
-  const [category, setCategory] = useState<string>('All');
-  const [page, setPage] = useState(1);
+  const [category, setCategory] = useState<string>(() =>
+    slugToCategory(searchParams.get('category'))
+  );
+  const [page, setPage] = useState(() => parsePageParam(searchParams.get('page')));
   const [loading, setLoading] = useState(false);
-  const [copiedIds, setCopiedIds] = useState<Set<string>>(new Set());
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toast, setToast] = useState({ message: '', visible: false });
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const platformMenuRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasSyncedUrlRef = useRef(false);
 
   const t = I18N[lang];
 
@@ -74,16 +108,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
     try {
       const savedLang = localStorage.getItem('coursehub_lang');
       if (savedLang === 'en' || savedLang === 'id') setLang(savedLang);
-      const savedCopied = JSON.parse(localStorage.getItem('coursehub_copied') || '[]');
-      if (Array.isArray(savedCopied)) {
-        setCopiedIds(new Set(savedCopied.filter((x): x is string => typeof x === 'string')));
-      }
     } catch {}
-
-    const cid = new URLSearchParams(window.location.search).get('course');
-    if (cid && initialCourses.some((course) => course.id === cid)) {
-      setSelectedId(cid);
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -97,6 +122,22 @@ export default function CourseCatalog({ initialCourses }: Props) {
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!hasSyncedUrlRef.current) {
+      hasSyncedUrlRef.current = true;
+      return;
+    }
+
+    const params = new URLSearchParams();
+    if (page > 1) params.set('page', String(page));
+    if (category !== 'All') params.set('category', categoryToSlug(category));
+    if (platformFilter !== 'all') params.set('platform', platformFilter);
+    const query = search.trim();
+    if (query) params.set('q', query);
+    const queryString = params.toString();
+    router.replace(queryString ? `/?${queryString}` : '/', { scroll: false });
+  }, [search, category, platformFilter, page, router]);
 
   useEffect(() => {
     if (!platformOpen) return;
@@ -115,21 +156,6 @@ export default function CourseCatalog({ initialCourses }: Props) {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [platformOpen]);
-
-  const activeCourse = selectedId ? courses.find((course) => course.id === selectedId) || null : null;
-
-  useEffect(() => {
-    if (!activeCourse) return;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedId(null);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = '';
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [activeCourse]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -181,7 +207,6 @@ export default function CourseCatalog({ initialCourses }: Props) {
     setPlatformOpen(false);
     setCategory('All');
     setPage(1);
-    setSelectedId(null);
   };
 
   const goToPage = (pageNum: number) => {
@@ -206,59 +231,6 @@ export default function CourseCatalog({ initialCourses }: Props) {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleCopyCoupon = async (course: Course) => {
-    if (course.isExpired || course.slotsLeft <= 0) return;
-    const alreadyCopied = copiedIds.has(course.id);
-
-    if (!alreadyCopied) {
-      const nextCopied = new Set(copiedIds);
-      nextCopied.add(course.id);
-      setCopiedIds(nextCopied);
-      try {
-        localStorage.setItem('coursehub_copied', JSON.stringify([...nextCopied]));
-      } catch {}
-
-      let finalSlots: number = course.slotsLeft;
-      let finalExpired: boolean = Boolean(course.isExpired) || course.slotsLeft <= 0;
-
-      if (course.dbId !== null) {
-        try {
-          const res = await fetch(`/api/courses/${course.dbId}/claim`, { method: 'POST' });
-          if (res.ok) {
-            const updated = await res.json();
-            finalSlots = Number(updated.slots_left ?? finalSlots);
-            finalExpired = Boolean(updated.is_expired);
-          } else if (res.status !== 429 && finalSlots > 0) {
-            finalSlots -= 1;
-          }
-        } catch {
-          if (finalSlots > 0) finalSlots -= 1;
-        }
-      } else if (finalSlots > 0) {
-        finalSlots -= 1;
-      }
-      if (finalSlots <= 0) finalExpired = true;
-
-      setCourses((prev) =>
-        prev.map((c) =>
-          c.id === course.id ? { ...c, slotsLeft: finalSlots, isExpired: finalExpired } : c
-        )
-      );
-
-      await copyText(course.couponCode);
-      showToast(t.toastCouponCopiedSlot(course.couponCode));
-    } else {
-      await copyText(course.couponCode);
-      showToast(t.toastCouponCopiedAgain(course.couponCode));
-    }
-  };
-
-  const handleShare = async (course: Course) => {
-    const link = `${window.location.origin}/?course=${encodeURIComponent(course.id)}`;
-    await copyText(link);
-    showToast(t.toastShareCopied(course.title));
   };
 
   return (
@@ -456,7 +428,6 @@ export default function CourseCatalog({ initialCourses }: Props) {
                   lang={lang}
                   t={t}
                   index={idx}
-                  onOpen={setSelectedId}
                 />
               ))}
         </section>
@@ -565,19 +536,6 @@ export default function CourseCatalog({ initialCourses }: Props) {
       </main>
 
       <Footer t={t} />
-
-      {activeCourse ? (
-        <CourseDetailModal
-          course={activeCourse}
-          lang={lang}
-          t={t}
-          copied={copiedIds.has(activeCourse.id)}
-          onClose={() => setSelectedId(null)}
-          onCopyCoupon={() => handleCopyCoupon(activeCourse)}
-          onShare={() => handleShare(activeCourse)}
-          onLockedEnroll={() => showToast(t.toastMustCopyFirst)}
-        />
-      ) : null}
 
       <Toast message={toast.message} visible={toast.visible} />
     </>

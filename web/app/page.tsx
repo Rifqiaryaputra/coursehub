@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import CourseCatalog from '@/components/CourseCatalog';
 import { getCourseById, getCourses } from '@/lib/courses';
 import { mapDbCourse } from '@/lib/mappers';
@@ -103,7 +105,16 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   }
 }
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const rawCourse = Array.isArray(params.course) ? params.course[0] : params.course;
+  if (rawCourse) {
+    const legacyCourseId = Number(rawCourse);
+    if (Number.isInteger(legacyCourseId) && legacyCourseId > 0) {
+      redirect(`/course/${legacyCourseId}`);
+    }
+  }
+
   let initialCourses: Course[] = [];
 
   try {
@@ -113,5 +124,9 @@ export default async function HomePage() {
     console.error('[PAGE] Gagal mengambil kursus awal dari PostgreSQL:', err);
   }
 
-  return <CourseCatalog initialCourses={initialCourses} />;
+  return (
+    <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
+      <CourseCatalog initialCourses={initialCourses} />
+    </Suspense>
+  );
 }
