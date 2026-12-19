@@ -106,6 +106,8 @@ export type Dictionary = {
   detailCopyBtn: string;
   detailCopiedBtn: string;
   detailCopyOpenUdemy: string;
+  detailViewUdemyExpired: string;
+  detailCouponExpiredNote: string;
   detailOpenCoursera: string;
   detailShareCourse: string;
   detailPriceNote: string;
@@ -148,6 +150,7 @@ export const I18N: Record<Lang, Dictionary> = {
       'IT & Software': 'IT & Perangkat Lunak',
       'Office Productivity': 'Produktivitas Kantor',
       Design: 'Desain',
+      Bahasa: 'Bahasa',
     },
     languages: {
       English: 'Inggris',
@@ -271,6 +274,8 @@ export const I18N: Record<Lang, Dictionary> = {
     detailCopyBtn: 'Salin',
     detailCopiedBtn: 'Tersalin',
     detailCopyOpenUdemy: 'Salin Kode & Buka di Udemy',
+    detailViewUdemyExpired: 'Lihat Kursus di Udemy',
+    detailCouponExpiredNote: 'Kupon gratis sudah habis/kedaluwarsa, namun Anda tetap bisa membuka halaman kursus di Udemy.',
     detailOpenCoursera: 'Buka di Coursera',
     detailShareCourse: 'Bagikan Tautan Kursus',
     detailPriceNote: 'Cek kembali harga saat checkout dan pastikan harganya Rp 0 sebelum mendaftar.',
@@ -311,6 +316,7 @@ export const I18N: Record<Lang, Dictionary> = {
       'IT & Software': 'IT & Software',
       'Office Productivity': 'Office Productivity',
       Design: 'Design',
+      Bahasa: 'Language',
     },
     languages: {
       English: 'English',
@@ -434,6 +440,8 @@ export const I18N: Record<Lang, Dictionary> = {
     detailCopyBtn: 'Copy',
     detailCopiedBtn: 'Copied',
     detailCopyOpenUdemy: 'Copy Code & Open on Udemy',
+    detailViewUdemyExpired: 'View Course on Udemy',
+    detailCouponExpiredNote: 'The free coupon has expired or slots are full, but you can still open the course page on Udemy.',
     detailOpenCoursera: 'Open on Coursera',
     detailShareCourse: 'Share Course Link',
     detailPriceNote: 'Check the price again at checkout and make sure it is Rp 0 before enrolling.',
@@ -462,6 +470,7 @@ export const CATEGORIES = [
   'IT & Software',
   'Office Productivity',
   'Design',
+  'Bahasa',
 ] as const;
 
 export const TELEGRAM_CHANNEL_URL = 'https://t.me/coursehub_id';

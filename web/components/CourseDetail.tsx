@@ -154,8 +154,18 @@ export default function CourseDetail({ course, relatedCourses }: Props) {
       ? 'bg-amber-500 animate-pulse'
       : 'bg-forest-600 dark:bg-matcha-400 animate-pulse';
 
-  const enrollmentUrl = (() => {
-    if (isCoursera) return localCourse.url;
+  const rawStudents = String(localCourse.studentsNum ?? '').trim();
+  const studentsLabel = rawStudents ? t.modalStudents(localCourse.studentsNum).trim() : '';
+  const showStudentsPill =
+    rawStudents !== '' &&
+    !/^0+(?:[.,]0+)?(?:k|rb)?$/i.test(rawStudents) &&
+    studentsLabel !== '' &&
+    studentsLabel !== 'Baru dirilis' &&
+    studentsLabel !== 'New release' &&
+    studentsLabel !== t.detailNewRelease;
+
+  const coursePageUrl = (() => {
+    if (isCoursera) return String(localCourse.url || 'https://www.coursera.org/');
     const rawUrl = String(localCourse.url || '');
     let slug = '';
     try {
@@ -167,8 +177,11 @@ export default function CourseDetail({ course, relatedCourses }: Props) {
     const canonical = slug
       ? `https://www.udemy.com/course/${slug}/`
       : rawUrl.split('?')[0];
-    return `${canonical}?couponCode=${encodeURIComponent(localCourse.couponCode)}`;
+    return canonical || 'https://www.udemy.com/';
   })();
+  const enrollmentUrl = isCoursera
+    ? coursePageUrl
+    : `${coursePageUrl}?couponCode=${encodeURIComponent(localCourse.couponCode)}`;
 
   const claimSlot = async () => {
     let finalSlots = slotsLeft;
@@ -243,11 +256,13 @@ export default function CourseDetail({ course, relatedCourses }: Props) {
       ? 'shrink-0 h-9 px-3.5 rounded-xl bg-forest-700 dark:bg-matcha-400 text-white dark:text-obsidian-950 shadow-sm text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all'
       : 'shrink-0 h-9 px-3.5 rounded-xl bg-white dark:bg-[#161a16] hover:bg-matcha-50 dark:hover:bg-obsidian-800 shadow-sm text-xs font-semibold text-[#141714] dark:text-[#f2f4f1] flex items-center gap-1.5 active:scale-95 transition-all';
 
-  const primaryBtnClass = expired
-    ? 'h-11 px-5 rounded-xl text-sm font-bold bg-[#dde3d7] dark:bg-[#232823] text-[#757d74] dark:text-[#848c83] cursor-not-allowed flex w-full items-center justify-center gap-2'
-    : isCoursera
-      ? 'h-11 px-5 rounded-xl text-sm font-bold bg-[#0056D2] hover:bg-[#0045a8] text-white shadow-sm flex w-full items-center justify-center gap-2 active:scale-[0.98] transition-all'
-      : 'h-11 px-5 rounded-xl text-sm font-bold bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 shadow-sm flex w-full items-center justify-center gap-2 active:scale-[0.98] transition-all';
+  const disabledPrimaryBtnClass =
+    'h-11 px-5 rounded-xl text-sm font-bold bg-[#dde3d7] dark:bg-[#232823] text-[#757d74] dark:text-[#848c83] cursor-not-allowed flex w-full items-center justify-center gap-2';
+  const expiredUdemyBtnClass =
+    'h-11 px-5 rounded-xl text-sm font-bold bg-[#f3f6f0] hover:bg-[#e7eee2] dark:bg-[#1a1f1a] dark:hover:bg-[#232a23] border border-[#d6e0ce] dark:border-[#2a332a] text-[#141714] dark:text-[#f2f4f1] flex w-full items-center justify-center gap-2 active:scale-[0.98] transition-all';
+  const activePrimaryBtnClass = isCoursera
+    ? 'h-11 px-5 rounded-xl text-sm font-bold bg-[#0056D2] hover:bg-[#0045a8] text-white shadow-sm flex w-full items-center justify-center gap-2 active:scale-[0.98] transition-all'
+    : 'h-11 px-5 rounded-xl text-sm font-bold bg-matcha-400 hover:bg-matcha-300 text-obsidian-950 shadow-sm flex w-full items-center justify-center gap-2 active:scale-[0.98] transition-all';
 
   return (
     <>
@@ -330,12 +345,14 @@ export default function CourseDetail({ course, relatedCourses }: Props) {
                     </svg>
                     {t.modalLifetime}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-white backdrop-blur-sm">
-                    <svg className="w-3.5 h-3.5 text-matcha-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    {t.modalStudents(localCourse.studentsNum)}
-                  </span>
+                  {showStudentsPill ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-white backdrop-blur-sm">
+                      <svg className="w-3.5 h-3.5 text-matcha-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      {studentsLabel}
+                    </span>
+                  ) : null}
                 </div>
               </div>
 
@@ -445,33 +462,46 @@ export default function CourseDetail({ course, relatedCourses }: Props) {
                     ) : null}
                   </div>
                 ) : (
-                  <div className="mb-4 p-3.5 rounded-2xl bg-matcha-100/85 dark:bg-matcha-400/15 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="block text-[11px] font-semibold text-[#556153] dark:text-[#a8b5a6]">
-                        {t.modalCouponLabel}
-                      </span>
-                      <span className="block font-mono text-[15px] font-bold tracking-wider text-forest-800 dark:text-matcha-300 truncate">
-                        {localCourse.couponCode}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={expired}
-                      onClick={handleCopyCoupon}
-                      className={copyBtnClass}
+                  <>
+                    <div
+                      className={`mb-4 p-3.5 rounded-2xl flex items-center justify-between gap-3 ${
+                        expired
+                          ? 'bg-[#f3f6f0] dark:bg-[#1a1f1a] opacity-70'
+                          : 'bg-matcha-100/85 dark:bg-matcha-400/15'
+                      }`}
                     >
-                      {copied && !expired ? (
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : (
-                        <svg className="w-3.5 h-3.5 text-forest-700 dark:text-matcha-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                      )}
-                      <span>{copied && !expired ? t.detailCopiedBtn : t.detailCopyBtn}</span>
-                    </button>
-                  </div>
+                      <div className="min-w-0">
+                        <span className="block text-[11px] font-semibold text-[#556153] dark:text-[#a8b5a6]">
+                          {t.modalCouponLabel}
+                        </span>
+                        <span className="block font-mono text-[15px] font-bold tracking-wider text-forest-800 dark:text-matcha-300 truncate">
+                          {localCourse.couponCode}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={expired}
+                        onClick={handleCopyCoupon}
+                        className={copyBtnClass}
+                      >
+                        {copied && !expired ? (
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        ) : (
+                          <svg className="w-3.5 h-3.5 text-forest-700 dark:text-matcha-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                          </svg>
+                        )}
+                        <span>{copied && !expired ? t.detailCopiedBtn : t.detailCopyBtn}</span>
+                      </button>
+                    </div>
+                    {expired ? (
+                      <p className="mb-4 -mt-1 text-[11.5px] text-[#6d756c] dark:text-[#9ca39b] leading-snug">
+                        {t.detailCouponExpiredNote}
+                      </p>
+                    ) : null}
+                  </>
                 )}
 
                 {isCoursera ? (
@@ -483,27 +513,34 @@ export default function CourseDetail({ course, relatedCourses }: Props) {
                     onClick={(e) => {
                       if (expired) e.preventDefault();
                     }}
-                    className={primaryBtnClass}
+                    className={expired ? disabledPrimaryBtnClass : activePrimaryBtnClass}
                   >
                     <span>{t.detailOpenCoursera}</span>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
                   </a>
-                ) : (
+                ) : expired ? (
                   <a
-                    href={expired ? '#' : enrollmentUrl}
+                    href={coursePageUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-disabled={expired}
-                    onClick={(e) => {
-                      if (expired) {
-                        e.preventDefault();
-                        return;
-                      }
+                    className={expiredUdemyBtnClass}
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    <span>{t.detailViewUdemyExpired}</span>
+                  </a>
+                ) : (
+                  <a
+                    href={enrollmentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
                       void handleEnrollUdemy();
                     }}
-                    className={primaryBtnClass}
+                    className={activePrimaryBtnClass}
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />

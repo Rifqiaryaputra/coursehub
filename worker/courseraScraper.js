@@ -87,8 +87,18 @@ function isPlaceholderImage(value) {
   }
 }
 
+const LANGUAGE_KEYWORDS_PATTERN =
+  /\b(german|english|french|spanish|japanese|korean|arabic|chinese|mandarin|bahasa|language|ielts|toefl|jlpt|b1|b2|c1|c2|deutsch|francais|français|italiano|portuguese|português|russian|turkish|hindi|dutch)\b/i;
+
+function isLanguageCategory(value = '') {
+  return LANGUAGE_KEYWORDS_PATTERN.test(String(value || ''));
+}
+
 function normalizeCategory(rawCategory = '') {
   const cat = String(rawCategory || '').toLowerCase();
+  if (isLanguageCategory(rawCategory)) {
+    return 'Bahasa';
+  }
   if (
     cat.includes('business') ||
     cat.includes('marketing') ||
@@ -97,7 +107,6 @@ function normalizeCategory(rawCategory = '') {
     cat.includes('leadership') ||
     cat.includes('sales') ||
     cat.includes('seo') ||
-    cat.includes('language') ||
     cat.includes('personal development')
   ) {
     return 'Business';

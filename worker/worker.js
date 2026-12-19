@@ -5,6 +5,7 @@ const cron = require('node-cron');
 const { Pool } = require('pg');
 const { runScraper } = require('./scraper');
 const { runCourseraScraper } = require('./courseraScraper');
+const { buildCourseSlug } = require('./slug');
 
 const PORT = Number(process.env.WORKER_PORT || 4000);
 
@@ -46,8 +47,9 @@ async function ensureSchema() {
 }
 
 const DIGEST_MAX_LENGTH = 3900;
+const DIGEST_MAX_COURSES = 18;
 const DIGEST_URL = 'https://coursehub.web.id';
-const DIGEST_FOOTER = `Klaim &amp; cari kelas lainnya di:\n${DIGEST_URL}\n\nTip: Gunakan fitur pencarian atau filter bahasa di web untuk mempercepat.`;
+const DIGEST_FOOTER = `Klaim &amp; cari kelas lainnya di:\n<a href="${DIGEST_URL}">${DIGEST_URL}</a>\n\nTip: Gunakan fitur pencarian atau filter bahasa di web untuk mempercepat.`;
 
 const LANGUAGE_CODES = {
   english: 'EN',
@@ -106,25 +108,31 @@ function formatJakartaDate(date = new Date()) {
 }
 
 function buildDailyDigestMessage(courses, totalCount, dateLabel) {
-  const total = Math.max(Number(totalCount) || 0, courses.length);
-  const entries = courses.map((course, index) => {
-    const title = escapeDigestHtml(String(course.title || '').trim() || '(tanpa judul)');
-    const langCode = getLanguageCode(course.language);
-    return {
-      id: course.id,
-      line: `${index + 1}. ${title}${langCode ? ` (${langCode})` : ''}`,
-    };
-  });
+  const allEntries = (Array.isArray(courses) ? courses : [])
+    .filter((course) => course && course.id !== undefined && course.id !== null)
+    .map((course, index) => {
+      const rawTitle = String(course.title || '').trim() || '(tanpa judul)';
+      const title = escapeDigestHtml(rawTitle);
+      const langCode = getLanguageCode(course.language);
+      const slugTitle = rawTitle === '(tanpa judul)' ? 'Untitled Course' : rawTitle;
+      const url = `${DIGEST_URL}/course/${buildCourseSlug(slugTitle, course.id)}`;
+      return {
+        id: course.id,
+        line: `${index + 1}. <a href="${escapeDigestHtml(url)}">${title}</a>${langCode ? ` (${langCode})` : ''}`,
+      };
+    });
+  const entries = allEntries.slice(0, DIGEST_MAX_COURSES);
+  const total = Math.max(Number(totalCount) || 0, allEntries.length);
 
   const compose = (count, truncated) => {
     const headerCount = truncated
       ? `${count >= 10 ? Math.floor(count / 10) * 10 : count}+`
       : String(total);
     const header = `<b>CourseHub Daily Update — ${dateLabel}</b>\n${headerCount} kelas baru dengan kupon aktif siap diklaim. Kuota terbatas dan bisa habis sewaktu-waktu.`;
-    const remaining = total - count;
+    const remaining = Math.max(0, total - count);
     const footer =
       truncated && remaining > 0
-        ? `${DIGEST_FOOTER}\n\nDan ${remaining} kelas lainnya tersedia di web.`
+        ? `${DIGEST_FOOTER}\n\nDan ${remaining} kelas lainnya tersedia di web. <a href="${DIGEST_URL}">${DIGEST_URL}</a>`
         : DIGEST_FOOTER;
     const list = entries.slice(0, count).map((entry) => entry.line).join('\n\n');
     const text = `${header}\n\n${list}\n\n${footer}`;

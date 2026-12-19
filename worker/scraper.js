@@ -137,8 +137,18 @@ function cleanText(text = '', maxLen = 240) {
   return cleaned.slice(0, maxLen - 3).trim() + '...';
 }
 
+const LANGUAGE_KEYWORDS_PATTERN =
+  /\b(german|english|french|spanish|japanese|korean|arabic|chinese|mandarin|bahasa|language|ielts|toefl|jlpt|b1|b2|c1|c2|deutsch|francais|français|italiano|portuguese|português|russian|turkish|hindi|dutch)\b/i;
+
+function isLanguageCategory(value = '') {
+  return LANGUAGE_KEYWORDS_PATTERN.test(String(value || ''));
+}
+
 function normalizeCategory(rawCategory = '') {
   const cat = String(rawCategory || '').toLowerCase();
+  if (isLanguageCategory(rawCategory)) {
+    return 'Bahasa';
+  }
   if (
     cat.includes('business') ||
     cat.includes('marketing') ||
@@ -765,7 +775,7 @@ async function syncWithUdemyLive(udemySlug, couponCode) {
     duration: durationVal,
     language: normalizeLanguage(meta.locale?.simple_english_title || meta.locale?.title || meta.locale?.locale),
     level: normalizeLevel(meta.instructional_level_simple || ''),
-    category: meta.primary_category?.title ? normalizeCategory(meta.primary_category.title) : '',
+    category: normalizeCategory([meta.primary_category?.title, meta.title].filter(Boolean).join(' ')),
     image: meta.image_480x270 || '',
     highlights_en: highlightsRaw.slice(0, 3),
     type: meta.is_practice_test_course ? 'practice' : 'course',
@@ -841,7 +851,7 @@ function createCandidate({ source, udemyUrl, title = '', desc = '', category = '
     slug: createSlug(udemySlug),
     title: safeTitle,
     description_en: cleanText(desc || 'Learn practical skills with this 100% free Udemy course.', 260),
-    category: normalizeCategory(category || safeTitle),
+    category: normalizeCategory([category, safeTitle].filter(Boolean).join(' ')),
     instructor: cleanText(instructor || 'Udemy Instructor', 120),
     rating: parseRating(rating, 0),
     duration: parseDuration(duration, 3.0),
@@ -1712,4 +1722,4 @@ async function runScraper(pool) {
   }
 }
 
-module.exports = { runScraper, revalidateActiveCourses };
+module.exports = { runScraper, revalidateActiveCourses, normalizeCategory };

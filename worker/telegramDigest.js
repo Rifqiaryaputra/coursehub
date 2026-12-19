@@ -1,9 +1,13 @@
 /**
  * Pengirim rekap kursus gratis baru ke grup Telegram via Bot API resmi.
- * Pesan berformat HTML dan dipecah otomatis agar tidak melebihi batas Telegram (~4096 karakter).
+ * Pesan berformat HTML, tiap judul kursus berupa link slug SEO, dan daftar
+ * dibatasi maksimal 18 kursus agar nyaman dibaca di layar HP.
  */
 
+const { buildCourseSlug } = require('./slug');
+
 const MAX_MESSAGE_LENGTH = 4096;
+const MAX_RECAP_COURSES = 18;
 const ENROLL_URL = 'https://coursehub.web.id';
 const RECAP_HEADER = '<b>📚 Rekap Kursus Gratis Baru — CourseHub</b>';
 
@@ -23,29 +27,43 @@ function formatPlatform(value = '') {
   return platform.charAt(0).toUpperCase() + platform.slice(1);
 }
 
-function buildCourseLink(id) {
-  return `${ENROLL_URL}/?course=${encodeURIComponent(String(id))}`;
+function buildCourseLink(courseOrId) {
+  const isObject = courseOrId && typeof courseOrId === 'object';
+  const id = isObject ? courseOrId.id : courseOrId;
+  const title = isObject ? courseOrId.title : '';
+  return `${ENROLL_URL}/course/${buildCourseSlug(title || 'Untitled Course', id)}`;
+}
+
+function buildFooter(remaining) {
+  const link = `<a href="${ENROLL_URL}">${ENROLL_URL}</a>`;
+  const lines = [`Klaim &amp; cari kelas lainnya di: ${link}`];
+  if (remaining > 0) {
+    lines.push(`Dan ${remaining} kelas lainnya tersedia di web. ${link}`);
+  }
+  return lines.join('\n');
 }
 
 function buildEntry(entry, num) {
   const title = String(entry.title || '').trim() || '(tanpa judul)';
-  return `${num}. <b>${escapeHtml(title)}</b>\nPlatform: ${escapeHtml(formatPlatform(entry.platform))}\nLink: ${buildCourseLink(entry.id)}`;
+  const link = buildCourseLink(entry);
+  return `${num}. <a href="${escapeHtml(link)}">${escapeHtml(title)}</a>\nPlatform: ${escapeHtml(formatPlatform(entry.platform))}`;
 }
 
-function buildMessage(entries, continued = false) {
+function buildMessage(entries, continued = false, footer = '') {
   const header = continued ? `${RECAP_HEADER} (lanjutan)` : RECAP_HEADER;
   const body = entries.map((entry) => buildEntry(entry, entry.num)).join('\n\n');
-  return `${header}\n\n${body}`;
+  const footerBlock = footer ? `\n\n${footer}` : '';
+  return `${header}\n\n${body}${footerBlock}`;
 }
 
 /**
  * Pastikan satu entri (walau judulnya sangat panjang) tetap muat dalam satu pesan.
  */
-function fitSingleEntry(entry, continued) {
+function fitSingleEntry(entry, continued, maxLength = MAX_MESSAGE_LENGTH) {
   const originalTitle = String(entry.title || '').trim() || '(tanpa judul)';
   let fitted = { ...entry, title: originalTitle };
   let message = buildMessage([fitted], continued);
-  if (message.length <= MAX_MESSAGE_LENGTH) {
+  if (message.length <= maxLength) {
     return { fitted, message };
   }
 
@@ -58,7 +76,7 @@ function fitSingleEntry(entry, continued) {
         ? originalTitle
         : `${originalTitle.slice(0, Math.max(0, mid - 3)).trimEnd()}...`;
     const candidate = { ...entry, title: candidateTitle || '(tanpa judul)' };
-    if (buildMessage([candidate], continued).length <= MAX_MESSAGE_LENGTH) {
+    if (buildMessage([candidate], continued).length <= maxLength) {
       low = mid;
     } else {
       high = mid - 1;
@@ -76,17 +94,24 @@ function fitSingleEntry(entry, continued) {
 
 /**
  * Pecah daftar kursus menjadi beberapa pesan <= 4096 karakter.
- * Pemecahan dilakukan antar nomor urut; nomor tetap berlanjut.
+ * Maksimal 18 kursus ditampilkan; sisanya dilaporkan di footer.
  */
-function buildRecapChunks(courses) {
-  const entries = (courses || [])
-    .filter((course) => course && course.id !== undefined && course.id !== null)
-    .map((course, index) => ({
-      id: course.id,
-      num: index + 1,
-      title: String(course.title || '').trim() || '(tanpa judul)',
-      platform: course.platform || 'udemy',
-    }));
+function buildRecapChunks(courses, options = {}) {
+  const allCourses = (courses || []).filter(
+    (course) => course && course.id !== undefined && course.id !== null
+  );
+  const totalCount = Math.max(Number(options.totalCount) || allCourses.length, allCourses.length);
+  const selectedCourses = allCourses.slice(0, MAX_RECAP_COURSES);
+  const entries = selectedCourses.map((course, index) => ({
+    id: course.id,
+    num: index + 1,
+    title: String(course.title || '').trim() || '(tanpa judul)',
+    platform: course.platform || 'udemy',
+  }));
+
+  const remaining = Math.max(0, totalCount - entries.length);
+  const footer = buildFooter(remaining);
+  const bodyLimit = Math.max(400, MAX_MESSAGE_LENGTH - footer.length - 2);
 
   const chunks = [];
   let current = [];
@@ -102,22 +127,26 @@ function buildRecapChunks(courses) {
 
   for (const entry of entries) {
     if (!current.length) {
-      const { fitted } = fitSingleEntry(entry, chunks.length > 0);
+      const { fitted } = fitSingleEntry(entry, chunks.length > 0, bodyLimit);
       current = [fitted];
       continue;
     }
 
     const candidate = [...current, entry];
     const message = buildMessage(candidate, chunks.length > 0);
-    if (message.length > MAX_MESSAGE_LENGTH) {
+    if (message.length > bodyLimit) {
       flush();
-      const { fitted } = fitSingleEntry(entry, chunks.length > 0);
+      const { fitted } = fitSingleEntry(entry, chunks.length > 0, bodyLimit);
       current = [fitted];
     } else {
       current = candidate;
     }
   }
   flush();
+
+  if (chunks.length && footer) {
+    chunks[chunks.length - 1].text = `${chunks[chunks.length - 1].text}\n\n${footer}`;
+  }
 
   return chunks;
 }
@@ -126,7 +155,7 @@ function buildRecapChunks(courses) {
  * Kirim rekap kursus baru ke grup Telegram.
  * Aman dipanggil dari worker: semua error ditangkap agar proses utama tetap berjalan.
  */
-async function sendTelegramRecap(courses, pool = null) {
+async function sendTelegramRecap(courses, pool = null, options = {}) {
   try {
     const validCourses = Array.isArray(courses)
       ? courses.filter((course) => course && course.id !== undefined && course.id !== null)
@@ -144,7 +173,9 @@ async function sendTelegramRecap(courses, pool = null) {
       return { skipped: true, reason: 'missing_config', count: validCourses.length };
     }
 
-    const chunks = buildRecapChunks(validCourses);
+    const totalCount = Math.max(Number(options.totalCount) || validCourses.length, validCourses.length);
+    const selectedCourses = validCourses.slice(0, MAX_RECAP_COURSES);
+    const chunks = buildRecapChunks(selectedCourses, { totalCount });
     const sentIds = [];
     let sentMessages = 0;
 
@@ -193,11 +224,12 @@ async function sendTelegramRecap(courses, pool = null) {
 
     return {
       skipped: false,
-      total: validCourses.length,
+      total: totalCount,
+      displayed: selectedCourses.length,
       sentCourses: sentIds.length,
       sentMessages,
       totalMessages: chunks.length,
-      failed: sentIds.length < validCourses.length,
+      failed: sentIds.length < selectedCourses.length,
     };
   } catch (err) {
     console.error('[TELEGRAM] Gagal mengirim rekap:', err.message);
@@ -215,12 +247,12 @@ async function sendTelegramDigest(pool) {
   }
 
   const { rows } = await pool.query(
-    `SELECT id, title, platform
+    `SELECT id, title, platform, COUNT(*) OVER() AS total_count
        FROM courses
       WHERE is_expired = FALSE
         AND COALESCE(shared_to_tg, FALSE) = FALSE
       ORDER BY created_at DESC
-      LIMIT 40`
+      LIMIT 60`
   );
 
   if (!rows.length) {
@@ -228,7 +260,8 @@ async function sendTelegramDigest(pool) {
     return { skipped: true, reason: 'no_courses', count: 0 };
   }
 
-  return sendTelegramRecap(rows, pool);
+  const totalCount = Number(rows[0]?.total_count) || rows.length;
+  return sendTelegramRecap(rows, pool, { totalCount });
 }
 
 module.exports = {
@@ -236,4 +269,5 @@ module.exports = {
   sendTelegramRecap,
   buildRecapChunks,
   buildChunks: buildRecapChunks,
+  buildCourseLink,
 };
