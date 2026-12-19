@@ -135,14 +135,14 @@ function buildDailyDigestChunks(courses, dateLabel) {
         line = `${line.slice(0, Math.max(0, maxBodyLength - 3)).trimEnd()}...`;
       }
       const candidateLines = [...lines, line];
-      if (header.length + 2 + candidateLines.join('\n').length > reservedLimit) break;
+      if (header.length + 2 + candidateLines.join('\n\n').length > reservedLimit) break;
       lines.push(line);
       ids.push(entry.id);
       index += 1;
     }
 
     const isLast = index >= entries.length;
-    const text = `${header}\n\n${lines.join('\n')}${isLast ? `\n\n${DIGEST_FOOTER}` : ''}`;
+    const text = `${header}\n\n${lines.join('\n\n')}${isLast ? `\n\n${DIGEST_FOOTER}` : ''}`;
     chunks.push({ ids, text });
     isFirst = false;
   }
