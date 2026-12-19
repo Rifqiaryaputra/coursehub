@@ -269,7 +269,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
           </p>
         </section>
 
-        <section style={{ animationDelay: '140ms' }} className="animate-fade-up relative z-30 mb-7 space-y-4">
+        <section style={{ animationDelay: '140ms' }} className="animate-fade-up relative z-10 mb-7 space-y-4">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center gap-1.5 h-12 pl-4 pr-1.5 rounded-2xl bg-white dark:bg-[#161a16] border border-[#e3e9dd] dark:border-[#242a24] shadow-[0_3px_16px_rgba(20,23,20,0.05)] focus-within:ring-2 focus-within:ring-matcha-400/70">
               <svg
@@ -340,7 +340,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
                   <div
                     role="listbox"
                     aria-label={t.platformFilterTitle}
-                    className="absolute right-0 top-[calc(100%+8px)] z-50 w-44 py-1 rounded-xl bg-white dark:bg-[#161a16] border border-[#e3e9dd] dark:border-[#242a24] shadow-[0_12px_32px_rgba(20,23,20,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden"
+                    className="absolute right-0 top-[calc(100%+8px)] z-40 w-44 py-1 rounded-xl bg-white dark:bg-[#161a16] border border-[#e3e9dd] dark:border-[#242a24] shadow-[0_12px_32px_rgba(20,23,20,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden"
                   >
                     {(
                       [
