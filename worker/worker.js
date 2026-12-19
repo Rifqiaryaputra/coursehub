@@ -5,7 +5,6 @@ const cron = require('node-cron');
 const { Pool } = require('pg');
 const { runScraper } = require('./scraper');
 const { runCourseraScraper } = require('./courseraScraper');
-const { sendTelegramDigest } = require('./telegramDigest');
 
 const PORT = Number(process.env.WORKER_PORT || 4000);
 
@@ -46,6 +45,111 @@ async function ensureSchema() {
   await pool.query('ALTER TABLE courses ALTER COLUMN coupon_code DROP NOT NULL');
 }
 
+const DIGEST_MAX_LENGTH = 4000;
+const DIGEST_URL = 'https://coursehub.web.id';
+const DIGEST_FOOTER = `Klaim &amp; cari kelas lainnya di:\n${DIGEST_URL}\n\nTip: Gunakan fitur pencarian atau filter bahasa di web untuk mempercepat.`;
+
+const LANGUAGE_CODES = {
+  english: 'EN',
+  inggris: 'EN',
+  indonesian: 'ID',
+  indonesia: 'ID',
+  spanish: 'ES',
+  spanyol: 'ES',
+  french: 'FR',
+  prancis: 'FR',
+  german: 'DE',
+  jerman: 'DE',
+  arabic: 'AR',
+  arab: 'AR',
+  portuguese: 'PT',
+  portugis: 'PT',
+  turkish: 'TR',
+  turki: 'TR',
+  hindi: 'HI',
+  russian: 'RU',
+  rusia: 'RU',
+  japanese: 'JA',
+  jepang: 'JA',
+  italian: 'IT',
+  italia: 'IT',
+  chinese: 'ZH',
+  korean: 'KO',
+  dutch: 'NL',
+  belanda: 'NL',
+};
+
+function escapeDigestHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getLanguageCode(rawLanguage) {
+  const value = String(rawLanguage || '').trim();
+  if (!value) return '';
+  const mapped = LANGUAGE_CODES[value.toLowerCase()];
+  if (mapped) return mapped;
+  if (/^[a-z]{2}$/i.test(value)) return value.toUpperCase();
+  return '';
+}
+
+function formatJakartaDate(date = new Date()) {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
+function buildDailyDigestChunks(courses, dateLabel) {
+  const entries = courses.map((course, index) => {
+    const title = escapeDigestHtml(String(course.title || '').trim() || '(tanpa judul)');
+    const langCode = getLanguageCode(course.language);
+    return {
+      id: course.id,
+      line: `${index + 1}. ${title}${langCode ? ` (${langCode})` : ''}`,
+    };
+  });
+
+  const mainHeader = `<b>CourseHub Daily Update — ${dateLabel}</b>\n${courses.length} kelas baru dengan kupon aktif siap diklaim. Kuota terbatas dan bisa habis sewaktu-waktu.`;
+  const continuationHeader = '<b>CourseHub Daily Update (lanjutan)</b>';
+  const reservedLimit = DIGEST_MAX_LENGTH - DIGEST_FOOTER.length - 2;
+  const chunks = [];
+  let index = 0;
+  let isFirst = true;
+
+  while (index < entries.length) {
+    const header = isFirst ? mainHeader : continuationHeader;
+    const maxBodyLength = Math.max(0, reservedLimit - header.length - 2);
+    const lines = [];
+    const ids = [];
+
+    while (index < entries.length) {
+      const entry = entries[index];
+      let line = entry.line;
+      if (!lines.length && line.length > maxBodyLength) {
+        line = `${line.slice(0, Math.max(0, maxBodyLength - 3)).trimEnd()}...`;
+      }
+      const candidateLines = [...lines, line];
+      if (header.length + 2 + candidateLines.join('\n').length > reservedLimit) break;
+      lines.push(line);
+      ids.push(entry.id);
+      index += 1;
+    }
+
+    const isLast = index >= entries.length;
+    const text = `${header}\n\n${lines.join('\n')}${isLast ? `\n\n${DIGEST_FOOTER}` : ''}`;
+    chunks.push({ ids, text });
+    isFirst = false;
+  }
+
+  return chunks;
+}
+
 let digestRunning = false;
 
 async function runDigest(reason) {
@@ -56,7 +160,83 @@ async function runDigest(reason) {
   digestRunning = true;
   console.log(`[TELEGRAM] Trigger digest (${reason})`);
   try {
-    const summary = await sendTelegramDigest(pool);
+    const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+    if (!token || !chatId) {
+      console.warn('[TELEGRAM] TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID kosong, digest dilewati.');
+      return { skipped: true, reason: 'missing_config' };
+    }
+
+    const { rows } = await pool.query(
+      `SELECT id, title, language, created_at
+         FROM courses
+        WHERE is_expired = FALSE
+          AND (slots_left IS NULL OR slots_left > 0)
+          AND (
+            created_at >= NOW() - INTERVAL '24 hours'
+            OR COALESCE(shared_to_tg, FALSE) = FALSE
+          )
+        ORDER BY created_at DESC
+        LIMIT 40`
+    );
+
+    if (!rows.length) {
+      console.log('[TELEGRAM] Tidak ada kursus baru aktif untuk digest.');
+      return { skipped: true, reason: 'no_courses', count: 0 };
+    }
+
+    const chunks = buildDailyDigestChunks(rows, formatJakartaDate(new Date()));
+    const sentIds = [];
+    let sentMessages = 0;
+
+    for (let i = 0; i < chunks.length; i += 1) {
+      const chunk = chunks[i];
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: chunk.text,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.description || `HTTP ${res.status}`);
+        }
+      } catch (err) {
+        console.error(`[TELEGRAM] Gagal mengirim digest ${i + 1}/${chunks.length}:`, err.message);
+        break;
+      }
+      sentMessages += 1;
+      sentIds.push(...chunk.ids);
+      console.log(`[TELEGRAM] Digest ${i + 1}/${chunks.length} terkirim (${chunk.ids.length} kursus).`);
+    }
+
+    if (sentIds.length) {
+      try {
+        await pool.query(
+          `UPDATE courses
+              SET shared_to_tg = TRUE,
+                  shared_to_tg_at = NOW()
+            WHERE id = ANY($1::int[])`,
+          [sentIds]
+        );
+      } catch (err) {
+        console.error('[TELEGRAM] Gagal menandai kursus digest terkirim:', err.message);
+      }
+    }
+
+    const summary = {
+      skipped: false,
+      total: rows.length,
+      sentCourses: sentIds.length,
+      sentMessages,
+      totalMessages: chunks.length,
+      failed: sentIds.length < rows.length,
+    };
     console.log('[TELEGRAM] Ringkasan digest:', summary);
     return summary;
   } catch (err) {
