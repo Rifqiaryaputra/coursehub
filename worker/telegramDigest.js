@@ -1,46 +1,92 @@
 /**
- * Pengirim rekap daftar kursus aktif baru ke Telegram via Bot API resmi.
- * Pesan dikirim sebagai teks polos (tanpa parse_mode) agar aman dari karakter khusus.
+ * Pengirim rekap kursus gratis baru ke grup Telegram via Bot API resmi.
+ * Pesan berformat HTML dan dipecah otomatis agar tidak melebihi batas Telegram (~4096 karakter).
  */
 
-const MAX_MESSAGE_LENGTH = 4000;
+const MAX_MESSAGE_LENGTH = 4096;
 const ENROLL_URL = 'https://coursehub.web.id';
-const HASHTAGS = [
-  '#freeonlinecourses',
-  '#udemycourses',
-  '#udemycoupons',
-  '#freecourses',
-  '#freeudemycourses',
-  '#onlinecourseswithcertificates',
-].join('\n');
+const RECAP_HEADER = '<b>📚 Rekap Kursus Gratis Baru — CourseHub</b>';
 
-function todayJakarta() {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const get = (type) => parts.find((p) => p.type === type)?.value || '';
-  return `${get('year')}-${get('month')}-${get('day')}`;
+function escapeHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-function buildMessage(count, dateStr, entries) {
-  const header = `${count}+ Udemy Courses & Coupons Updated on ${dateStr} (ONLY 100 coupons Available for each course)`;
-  const body = entries.map((entry) => `${entry.num}. ${entry.title}`).join('\n\n');
-  return `${header}\n\nEnroll: ${ENROLL_URL}\n\n${body}\n\n${HASHTAGS}`;
+function formatPlatform(value = '') {
+  const platform = String(value || '').trim().toLowerCase();
+  if (platform === 'udemy') return 'Udemy';
+  if (platform === 'coursera') return 'Coursera';
+  if (!platform) return 'CourseHub';
+  return platform.charAt(0).toUpperCase() + platform.slice(1);
+}
+
+function buildCourseLink(id) {
+  return `${ENROLL_URL}/?course=${encodeURIComponent(String(id))}`;
+}
+
+function buildEntry(entry, num) {
+  const title = String(entry.title || '').trim() || '(tanpa judul)';
+  return `${num}. <b>${escapeHtml(title)}</b>\nPlatform: ${escapeHtml(formatPlatform(entry.platform))}\nLink: ${buildCourseLink(entry.id)}`;
+}
+
+function buildMessage(entries, continued = false) {
+  const header = continued ? `${RECAP_HEADER} (lanjutan)` : RECAP_HEADER;
+  const body = entries.map((entry) => buildEntry(entry, entry.num)).join('\n\n');
+  return `${header}\n\n${body}`;
 }
 
 /**
- * Pecah daftar kursus menjadi beberapa pesan <= 4000 karakter.
+ * Pastikan satu entri (walau judulnya sangat panjang) tetap muat dalam satu pesan.
+ */
+function fitSingleEntry(entry, continued) {
+  const originalTitle = String(entry.title || '').trim() || '(tanpa judul)';
+  let fitted = { ...entry, title: originalTitle };
+  let message = buildMessage([fitted], continued);
+  if (message.length <= MAX_MESSAGE_LENGTH) {
+    return { fitted, message };
+  }
+
+  let low = 0;
+  let high = originalTitle.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    const candidateTitle =
+      mid >= originalTitle.length
+        ? originalTitle
+        : `${originalTitle.slice(0, Math.max(0, mid - 3)).trimEnd()}...`;
+    const candidate = { ...entry, title: candidateTitle || '(tanpa judul)' };
+    if (buildMessage([candidate], continued).length <= MAX_MESSAGE_LENGTH) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  const truncated =
+    low >= originalTitle.length
+      ? originalTitle
+      : `${originalTitle.slice(0, Math.max(0, low - 3)).trimEnd()}...`;
+  fitted = { ...entry, title: truncated || '(tanpa judul)' };
+  message = buildMessage([fitted], continued);
+  return { fitted, message };
+}
+
+/**
+ * Pecah daftar kursus menjadi beberapa pesan <= 4096 karakter.
  * Pemecahan dilakukan antar nomor urut; nomor tetap berlanjut.
  */
-function buildChunks(courses, dateStr) {
-  const entries = courses.map((course, index) => ({
-    id: course.id,
-    num: index + 1,
-    title: String(course.title || '').trim() || '(tanpa judul)',
-  }));
+function buildRecapChunks(courses) {
+  const entries = (courses || [])
+    .filter((course) => course && course.id !== undefined && course.id !== null)
+    .map((course, index) => ({
+      id: course.id,
+      num: index + 1,
+      title: String(course.title || '').trim() || '(tanpa judul)',
+      platform: course.platform || 'udemy',
+    }));
 
   const chunks = [];
   let current = [];
@@ -49,35 +95,24 @@ function buildChunks(courses, dateStr) {
     if (!current.length) return;
     chunks.push({
       ids: current.map((entry) => entry.id),
-      text: buildMessage(current.length, dateStr, current),
+      text: buildMessage(current, chunks.length > 0),
     });
     current = [];
   };
 
-  const fitSingle = (entry) => {
-    let fitted = entry;
-    let msg = buildMessage(1, dateStr, [fitted]);
-    if (msg.length > MAX_MESSAGE_LENGTH) {
-      // Jaga-jaga judul sangat panjang: potong agar satu pesan tetap muat.
-      const overhead = buildMessage(1, dateStr, [{ ...entry, title: '' }]).length;
-      const allowed = Math.max(0, MAX_MESSAGE_LENGTH - overhead);
-      fitted = { ...entry, title: entry.title.slice(0, allowed) };
-      msg = buildMessage(1, dateStr, [fitted]);
-    }
-    return { fitted, msg };
-  };
-
   for (const entry of entries) {
     if (!current.length) {
-      current = [fitSingle(entry).fitted];
+      const { fitted } = fitSingleEntry(entry, chunks.length > 0);
+      current = [fitted];
       continue;
     }
 
     const candidate = [...current, entry];
-    const msg = buildMessage(candidate.length, dateStr, candidate);
-    if (msg.length > MAX_MESSAGE_LENGTH) {
+    const message = buildMessage(candidate, chunks.length > 0);
+    if (message.length > MAX_MESSAGE_LENGTH) {
       flush();
-      current = [fitSingle(entry).fitted];
+      const { fitted } = fitSingleEntry(entry, chunks.length > 0);
+      current = [fitted];
     } else {
       current = candidate;
     }
@@ -87,17 +122,100 @@ function buildChunks(courses, dateStr) {
   return chunks;
 }
 
-async function sendTelegramDigest(pool) {
-  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
-  const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+/**
+ * Kirim rekap kursus baru ke grup Telegram.
+ * Aman dipanggil dari worker: semua error ditangkap agar proses utama tetap berjalan.
+ */
+async function sendTelegramRecap(courses, pool = null) {
+  try {
+    const validCourses = Array.isArray(courses)
+      ? courses.filter((course) => course && course.id !== undefined && course.id !== null)
+      : [];
 
-  if (!token || !chatId) {
-    console.warn('[TELEGRAM] TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID kosong, pengiriman rekap dilewati.');
-    return { skipped: true, reason: 'missing_config' };
+    if (!validCourses.length) {
+      return { skipped: true, reason: 'no_courses', count: 0, sentMessages: 0, sentCourses: 0 };
+    }
+
+    const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+
+    if (!token || !chatId) {
+      console.warn('[TELEGRAM] TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID kosong, pengiriman rekap dilewati.');
+      return { skipped: true, reason: 'missing_config', count: validCourses.length };
+    }
+
+    const chunks = buildRecapChunks(validCourses);
+    const sentIds = [];
+    let sentMessages = 0;
+
+    for (let i = 0; i < chunks.length; i += 1) {
+      const chunk = chunks[i];
+      const endpoint = `https://api.telegram.org/bot${token}/sendMessage`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: chunk.text,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.description || `HTTP ${res.status}`);
+        }
+      } catch (err) {
+        console.error(`[TELEGRAM] Gagal mengirim pesan ${i + 1}/${chunks.length}:`, err.message);
+        break;
+      }
+
+      sentMessages += 1;
+      sentIds.push(...chunk.ids);
+      console.log(`[TELEGRAM] Pesan ${i + 1}/${chunks.length} terkirim (${chunk.ids.length} kursus).`);
+    }
+
+    if (pool && sentIds.length) {
+      try {
+        await pool.query(
+          `UPDATE courses
+              SET shared_to_tg = TRUE,
+                  shared_to_tg_at = NOW()
+            WHERE id = ANY($1::int[])`,
+          [sentIds]
+        );
+      } catch (err) {
+        console.error('[TELEGRAM] Gagal menandai kursus terkirim:', err.message);
+      }
+    }
+
+    return {
+      skipped: false,
+      total: validCourses.length,
+      sentCourses: sentIds.length,
+      sentMessages,
+      totalMessages: chunks.length,
+      failed: sentIds.length < validCourses.length,
+    };
+  } catch (err) {
+    console.error('[TELEGRAM] Gagal mengirim rekap:', err.message);
+    return { skipped: false, error: err.message, sentCourses: 0, sentMessages: 0 };
+  }
+}
+
+/**
+ * Kompatibilitas endpoint/cron digest: ambil kursus aktif yang belum pernah dibagikan,
+ * lalu kirim sebagai rekap HTML yang sama.
+ */
+async function sendTelegramDigest(pool) {
+  if (!pool) {
+    return { skipped: true, reason: 'missing_pool', count: 0 };
   }
 
   const { rows } = await pool.query(
-    `SELECT id, title
+    `SELECT id, title, platform
        FROM courses
       WHERE is_expired = FALSE
         AND COALESCE(shared_to_tg, FALSE) = FALSE
@@ -110,58 +228,12 @@ async function sendTelegramDigest(pool) {
     return { skipped: true, reason: 'no_courses', count: 0 };
   }
 
-  const dateStr = todayJakarta();
-  const chunks = buildChunks(rows, dateStr);
-  const sentIds = [];
-  let sentMessages = 0;
-
-  for (let i = 0; i < chunks.length; i += 1) {
-    const chunk = chunks[i];
-    const endpoint = `https://api.telegram.org/bot${token}/sendMessage`;
-
-    let data;
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: chunk.text,
-          disable_web_page_preview: true,
-        }),
-      });
-      data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        throw new Error(data.description || `HTTP ${res.status}`);
-      }
-    } catch (err) {
-      console.error(`[TELEGRAM] Gagal mengirim pesan ${i + 1}/${chunks.length}:`, err.message);
-      break;
-    }
-
-    sentMessages += 1;
-    sentIds.push(...chunk.ids);
-    console.log(`[TELEGRAM] Pesan ${i + 1}/${chunks.length} terkirim (${chunk.ids.length} kursus).`);
-  }
-
-  if (sentIds.length) {
-    await pool.query(
-      `UPDATE courses
-          SET shared_to_tg = TRUE,
-              shared_to_tg_at = NOW()
-        WHERE id = ANY($1::int[])`,
-      [sentIds]
-    );
-  }
-
-  return {
-    skipped: false,
-    total: rows.length,
-    sentCourses: sentIds.length,
-    sentMessages,
-    totalMessages: chunks.length,
-    failed: sentIds.length < rows.length,
-  };
+  return sendTelegramRecap(rows, pool);
 }
 
-module.exports = { sendTelegramDigest, buildChunks };
+module.exports = {
+  sendTelegramDigest,
+  sendTelegramRecap,
+  buildRecapChunks,
+  buildChunks: buildRecapChunks,
+};

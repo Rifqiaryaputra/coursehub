@@ -18,6 +18,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { sendTelegramRecap } = require('./telegramDigest');
 
 const USER_AGENT = 'CourseHubCourseraBot/1.0 (respectful crawler; respects robots.txt)';
 const REQUEST_TIMEOUT_MS = 12000;
@@ -1454,7 +1455,7 @@ async function upsertCourseraCourse(pool, record) {
        coupon_code = NULL,
        slots_left = GREATEST(COALESCE(courses.slots_left, 0), 1),
        last_verified_at = NOW()
-     RETURNING (xmax = 0) AS inserted`,
+     RETURNING id, (xmax = 0) AS inserted`,
     [
       record.slug,
       record.type,
@@ -1479,7 +1480,8 @@ async function upsertCourseraCourse(pool, record) {
       record.certificate_info_en,
     ]
   );
-  return Boolean(res.rows?.[0]?.inserted);
+  const row = res.rows?.[0];
+  return { id: row?.id, inserted: Boolean(row?.inserted) };
 }
 
 /* =====================================================================
@@ -1549,6 +1551,7 @@ async function runCourseraScraper(pool) {
     );
 
     const seenSlugs = new Set();
+    const newCourses = [];
 
     for (const item of combined) {
       const canonical = canonicalCourseraUrl(item.url);
@@ -1703,9 +1706,14 @@ async function runCourseraScraper(pool) {
           await sleep(200);
         }
 
-        const inserted = await upsertCourseraCourse(pool, record);
-        if (inserted) stats.inserted++;
-        else stats.updated++;
+        const upsertResult = await upsertCourseraCourse(pool, record);
+        const inserted = upsertResult.inserted;
+        if (inserted) {
+          stats.inserted++;
+          if (upsertResult.id !== undefined && upsertResult.id !== null) {
+            newCourses.push({ id: upsertResult.id, title: record.title, platform: 'coursera' });
+          }
+        } else stats.updated++;
 
         translationCache.set(record.slug, {
           slug: record.slug,
@@ -1717,6 +1725,15 @@ async function runCourseraScraper(pool) {
       } catch (err) {
         stats.errors++;
         log(`[COURSERA] Error memproses "${item.title || slug}": ${err.message}`);
+      }
+    }
+
+    if (newCourses.length) {
+      try {
+        const recap = await sendTelegramRecap(newCourses, pool);
+        log(`[COURSERA] Rekap Telegram: ${JSON.stringify(recap)}`);
+      } catch (err) {
+        log(`[COURSERA] Gagal mengirim rekap Telegram: ${err.message}`);
       }
     }
 
