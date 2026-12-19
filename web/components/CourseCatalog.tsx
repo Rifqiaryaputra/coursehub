@@ -88,9 +88,11 @@ export default function CourseCatalog({ initialCourses }: Props) {
   const [page, setPage] = useState(() => parsePageParam(searchParams.get('page')));
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({ message: '', visible: false });
+  const [categoryScroll, setCategoryScroll] = useState({ left: false, right: false });
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const platformMenuRef = useRef<HTMLDivElement>(null);
+  const categoryScrollRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasSyncedUrlRef = useRef(false);
 
@@ -138,6 +140,34 @@ export default function CourseCatalog({ initialCourses }: Props) {
     const queryString = params.toString();
     router.replace(queryString ? `/?${queryString}` : '/', { scroll: false });
   }, [search, category, platformFilter, page, router]);
+
+  useEffect(() => {
+    const el = categoryScrollRef.current;
+    if (!el) return;
+
+    const updateScrollHints = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      const left = el.scrollLeft > 4;
+      const right = maxScroll > 4 && el.scrollLeft < maxScroll - 4;
+      setCategoryScroll((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+    };
+
+    updateScrollHints();
+    el.addEventListener('scroll', updateScrollHints, { passive: true });
+    window.addEventListener('resize', updateScrollHints);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateScrollHints);
+      resizeObserver.observe(el);
+    }
+
+    return () => {
+      el.removeEventListener('scroll', updateScrollHints);
+      window.removeEventListener('resize', updateScrollHints);
+      resizeObserver?.disconnect();
+    };
+  }, [lang]);
 
   useEffect(() => {
     if (!platformOpen) return;
@@ -382,24 +412,41 @@ export default function CourseCatalog({ initialCourses }: Props) {
             </div>
           </div>
 
-          <div className="flex flex-nowrap items-center sm:justify-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1">
-            {CATEGORIES.map((cat) => {
-              const active = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => selectCategory(cat)}
-                  className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition-all ${
-                    active
-                      ? 'bg-matcha-400 text-obsidian-950 shadow-sm'
-                      : 'bg-white dark:bg-[#161a16] text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#e7ede1] dark:hover:bg-[#222722] shadow-[0_1px_6px_rgba(20,23,20,0.04)]'
-                  }`}
-                >
-                  {translateCategory(lang, cat)}
-                </button>
-              );
-            })}
+          <div className="relative -mx-4 md:mx-0">
+            <div
+              ref={categoryScrollRef}
+              className="no-scrollbar flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto px-4 pr-8 pb-1 md:flex-wrap md:justify-center md:overflow-visible md:px-0 md:pr-0"
+            >
+              {CATEGORIES.map((cat) => {
+                const active = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => selectCategory(cat)}
+                    className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm rounded-full font-semibold active:scale-95 transition-all ${
+                      active
+                        ? 'bg-matcha-400 text-obsidian-950 shadow-sm'
+                        : 'bg-white dark:bg-[#161a16] text-[#4d544c] dark:text-[#b2b9b1] hover:bg-[#e7ede1] dark:hover:bg-[#222722] shadow-[0_1px_6px_rgba(20,23,20,0.04)]'
+                    }`}
+                  >
+                    {translateCategory(lang, cat)}
+                  </button>
+                );
+              })}
+            </div>
+            {categoryScroll.left ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-canvas-light dark:from-canvas-dark to-transparent md:hidden"
+              />
+            ) : null}
+            {categoryScroll.right ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-canvas-light dark:from-canvas-dark to-transparent md:hidden"
+              />
+            ) : null}
           </div>
         </section>
 
