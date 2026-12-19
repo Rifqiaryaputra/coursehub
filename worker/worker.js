@@ -45,7 +45,7 @@ async function ensureSchema() {
   await pool.query('ALTER TABLE courses ALTER COLUMN coupon_code DROP NOT NULL');
 }
 
-const DIGEST_MAX_LENGTH = 4000;
+const DIGEST_MAX_LENGTH = 3900;
 const DIGEST_URL = 'https://coursehub.web.id';
 const DIGEST_FOOTER = `Klaim &amp; cari kelas lainnya di:\n${DIGEST_URL}\n\nTip: Gunakan fitur pencarian atau filter bahasa di web untuk mempercepat.`;
 
@@ -105,7 +105,8 @@ function formatJakartaDate(date = new Date()) {
   }).format(date);
 }
 
-function buildDailyDigestChunks(courses, dateLabel) {
+function buildDailyDigestMessage(courses, totalCount, dateLabel) {
+  const total = Math.max(Number(totalCount) || 0, courses.length);
   const entries = courses.map((course, index) => {
     const title = escapeDigestHtml(String(course.title || '').trim() || '(tanpa judul)');
     const langCode = getLanguageCode(course.language);
@@ -115,39 +116,59 @@ function buildDailyDigestChunks(courses, dateLabel) {
     };
   });
 
-  const mainHeader = `<b>CourseHub Daily Update — ${dateLabel}</b>\n${courses.length} kelas baru dengan kupon aktif siap diklaim. Kuota terbatas dan bisa habis sewaktu-waktu.`;
-  const continuationHeader = '<b>CourseHub Daily Update (lanjutan)</b>';
-  const reservedLimit = DIGEST_MAX_LENGTH - DIGEST_FOOTER.length - 2;
-  const chunks = [];
-  let index = 0;
-  let isFirst = true;
+  const compose = (count, truncated) => {
+    const headerCount = truncated
+      ? `${count >= 10 ? Math.floor(count / 10) * 10 : count}+`
+      : String(total);
+    const header = `<b>CourseHub Daily Update — ${dateLabel}</b>\n${headerCount} kelas baru dengan kupon aktif siap diklaim. Kuota terbatas dan bisa habis sewaktu-waktu.`;
+    const remaining = total - count;
+    const footer =
+      truncated && remaining > 0
+        ? `${DIGEST_FOOTER}\n\nDan ${remaining} kelas lainnya tersedia di web.`
+        : DIGEST_FOOTER;
+    const list = entries.slice(0, count).map((entry) => entry.line).join('\n\n');
+    const text = `${header}\n\n${list}\n\n${footer}`;
+    return { header, footer, list, text };
+  };
 
-  while (index < entries.length) {
-    const header = isFirst ? mainHeader : continuationHeader;
-    const maxBodyLength = Math.max(0, reservedLimit - header.length - 2);
-    const lines = [];
-    const ids = [];
-
-    while (index < entries.length) {
-      const entry = entries[index];
-      let line = entry.line;
-      if (!lines.length && line.length > maxBodyLength) {
-        line = `${line.slice(0, Math.max(0, maxBodyLength - 3)).trimEnd()}...`;
-      }
-      const candidateLines = [...lines, line];
-      if (header.length + 2 + candidateLines.join('\n\n').length > reservedLimit) break;
-      lines.push(line);
-      ids.push(entry.id);
-      index += 1;
+  if (total === entries.length) {
+    const full = compose(entries.length, false);
+    if (full.text.length <= DIGEST_MAX_LENGTH) {
+      return { text: full.text, ids: entries.map((entry) => entry.id), truncated: false };
     }
-
-    const isLast = index >= entries.length;
-    const text = `${header}\n\n${lines.join('\n\n')}${isLast ? `\n\n${DIGEST_FOOTER}` : ''}`;
-    chunks.push({ ids, text });
-    isFirst = false;
   }
 
-  return chunks;
+  let fitCount = 0;
+  for (let count = 1; count <= entries.length; count += 1) {
+    if (compose(count, true).text.length <= DIGEST_MAX_LENGTH) {
+      fitCount = count;
+    } else {
+      break;
+    }
+  }
+
+  if (fitCount === 0 && entries.length) {
+    const base = compose(1, true);
+    const fixedLength = base.header.length + base.footer.length + 4;
+    const available = Math.max(1, DIGEST_MAX_LENGTH - fixedLength);
+    const shortLine =
+      available > 3
+        ? `${entries[0].line.slice(0, available - 3).trimEnd()}...`
+        : entries[0].line.slice(0, available);
+    entries[0] = { ...entries[0], line: shortLine };
+    if (compose(1, true).text.length <= DIGEST_MAX_LENGTH) fitCount = 1;
+  }
+
+  if (fitCount === 0) {
+    return { text: '', ids: [], truncated: true };
+  }
+
+  const finalMessage = compose(fitCount, true);
+  return {
+    text: finalMessage.text,
+    ids: entries.slice(0, fitCount).map((entry) => entry.id),
+    truncated: true,
+  };
 }
 
 let digestRunning = false;
@@ -168,16 +189,13 @@ async function runDigest(reason) {
     }
 
     const { rows } = await pool.query(
-      `SELECT id, title, language, created_at
+      `SELECT id, title, language, created_at, COUNT(*) OVER() AS total_count
          FROM courses
         WHERE is_expired = FALSE
           AND (slots_left IS NULL OR slots_left > 0)
-          AND (
-            created_at >= NOW() - INTERVAL '24 hours'
-            OR COALESCE(shared_to_tg, FALSE) = FALSE
-          )
+          AND COALESCE(shared_to_tg, FALSE) = FALSE
         ORDER BY created_at DESC
-        LIMIT 40`
+        LIMIT 100`
     );
 
     if (!rows.length) {
@@ -185,34 +203,36 @@ async function runDigest(reason) {
       return { skipped: true, reason: 'no_courses', count: 0 };
     }
 
-    const chunks = buildDailyDigestChunks(rows, formatJakartaDate(new Date()));
+    const totalCount = Number(rows[0]?.total_count) || rows.length;
+    const digest = buildDailyDigestMessage(rows, totalCount, formatJakartaDate(new Date()));
+    if (!digest.text) {
+      console.warn('[TELEGRAM] Digest terlalu panjang untuk dikirim dalam 1 pesan, dilewati.');
+      return { skipped: true, reason: 'message_too_long', count: 0 };
+    }
+
     const sentIds = [];
     let sentMessages = 0;
 
-    for (let i = 0; i < chunks.length; i += 1) {
-      const chunk = chunks[i];
-      try {
-        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: chunk.text,
-            parse_mode: 'HTML',
-            disable_web_page_preview: true,
-          }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          throw new Error(data.description || `HTTP ${res.status}`);
-        }
-      } catch (err) {
-        console.error(`[TELEGRAM] Gagal mengirim digest ${i + 1}/${chunks.length}:`, err.message);
-        break;
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: digest.text,
+          parse_mode: 'HTML',
+          disable_web_page_preview: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.description || `HTTP ${res.status}`);
       }
-      sentMessages += 1;
-      sentIds.push(...chunk.ids);
-      console.log(`[TELEGRAM] Digest ${i + 1}/${chunks.length} terkirim (${chunk.ids.length} kursus).`);
+      sentMessages = 1;
+      sentIds.push(...digest.ids);
+      console.log(`[TELEGRAM] Digest terkirim (${sentIds.length} ditampilkan dari ${totalCount} kursus).`);
+    } catch (err) {
+      console.error('[TELEGRAM] Gagal mengirim digest:', err.message);
     }
 
     if (sentIds.length) {
@@ -231,11 +251,13 @@ async function runDigest(reason) {
 
     const summary = {
       skipped: false,
-      total: rows.length,
+      total: totalCount,
+      shown: sentIds.length,
       sentCourses: sentIds.length,
       sentMessages,
-      totalMessages: chunks.length,
-      failed: sentIds.length < rows.length,
+      totalMessages: 1,
+      truncated: digest.truncated,
+      failed: sentMessages === 0,
     };
     console.log('[TELEGRAM] Ringkasan digest:', summary);
     return summary;

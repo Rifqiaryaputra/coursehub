@@ -18,7 +18,6 @@ const cheerio = require('cheerio');
 const crypto = require('crypto');
 const net = require('net');
 const dns = require('dns');
-const { sendTelegramRecap } = require('./telegramDigest');
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -1568,7 +1567,6 @@ async function runScraper(pool) {
     let savedCount = 0;
     let activeCount = 0;
     let expiredCount = 0;
-    const newCourses = [];
 
     for (const rawCourse of batch) {
       try {
@@ -1578,7 +1576,7 @@ async function runScraper(pool) {
         // Kandidat yang tidak terverifikasi oleh Udemy tidak disimpan ke database
         if (!c) continue;
 
-        const saveRes = await pool.query(
+        await pool.query(
           `INSERT INTO courses (
             slug, type, title, description_id, description_en, category, instructor,
             rating, duration, language, level, students_num,
@@ -1637,8 +1635,7 @@ async function runScraper(pool) {
                 AND (courses.is_expired = TRUE OR courses.coupon_code IS DISTINCT FROM EXCLUDED.coupon_code)
               THEN NOW()
               ELSE courses.created_at
-            END
-          RETURNING id, shared_to_tg`,
+            END`,
           [
             c.slug,
             c.type,
@@ -1664,16 +1661,9 @@ async function runScraper(pool) {
           ]
         );
 
-        const savedRow = saveRes.rows?.[0];
         savedCount++;
-        if (c.is_expired) {
-          expiredCount++;
-        } else {
-          activeCount++;
-          if (savedRow && !savedRow.shared_to_tg) {
-            newCourses.push({ id: savedRow.id, title: c.title, platform: 'udemy' });
-          }
-        }
+        if (c.is_expired) expiredCount++;
+        else activeCount++;
       } catch (err) {
         console.error(`[SCRAPER] Gagal memproses "${rawCourse.title}":`, err.message);
       }
@@ -1712,15 +1702,6 @@ async function runScraper(pool) {
       WHERE platform = 'udemy'
         AND COALESCE(slots_left, 0) <= 0 AND is_expired = FALSE
     `);
-
-    if (newCourses.length) {
-      try {
-        const recap = await sendTelegramRecap(newCourses, pool);
-        console.log('[SCRAPER] Rekap Telegram:', recap);
-      } catch (err) {
-        console.error('[SCRAPER] Gagal mengirim rekap Telegram:', err.message);
-      }
-    }
 
     console.log(
       `[SCRAPER] Selesai. Diproses: ${savedCount} (Aktif Gratis: ${activeCount}, Kedaluwarsa: ${expiredCount})`
