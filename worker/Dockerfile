@@ -8,7 +8,7 @@ ENV WORKER_PORT=4000
 COPY package*.json ./
 RUN npm install --omit=dev
 
-COPY courseraScraper.js scraper.js worker.js telegramDigest.js ./
+COPY courseraScraper.js scraper.js worker.js telegramDigest.js slug.js ./
 COPY data ./data
 
 EXPOSE 4000
