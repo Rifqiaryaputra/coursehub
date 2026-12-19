@@ -110,7 +110,7 @@ export type Dictionary = {
 export const I18N: Record<Lang, Dictionary> = {
   id: {
     pageTitle: 'CourseHub — Katalog Kursus Gratis (Udemy & Coursera)',
-    navWa: 'Grup Telegram',
+    navWa: 'Channel Telegram',
     themeTitle: 'Ganti Tema',
     heroLead: 'Belajar Skill Baru',
     heroAccent: 'Tanpa Biaya',
@@ -215,7 +215,7 @@ export const I18N: Record<Lang, Dictionary> = {
     ],
     footerDesc:
       'Kumpulan kursus 100% gratis dari Udemy & Coursera yang diperbarui otomatis setiap hari.',
-    footerWaBtn: 'Grup Telegram',
+    footerWaBtn: 'Channel Telegram',
     footerTopBtn: 'Ke Atas',
     footerLeft: '© 2026 CourseHub. Seluruh hak cipta dilindungi.',
     footerRight: 'Kuota kupon sewaktu-waktu dapat habis.',
@@ -250,7 +250,7 @@ export const I18N: Record<Lang, Dictionary> = {
     toastCouponCopiedSlot: (code) => `Kode ${code} disalin! Slot terpakai & tombol Daftar terbuka.`,
     toastCouponCopiedAgain: (code) => `Kode kupon ${code} berhasil disalin!`,
     toastShareCopied: (title) => `Tautan "${title}" berhasil disalin!`,
-    toastWaCopied: 'Tautan Grup Telegram CourseHub berhasil disalin!',
+    toastWaCopied: 'Tautan Channel Telegram CourseHub berhasil disalin!',
     toastApiError: 'Gagal memuat data dari server.',
   },
   en: {
@@ -360,7 +360,7 @@ export const I18N: Record<Lang, Dictionary> = {
     ],
     footerDesc:
       'A collection of 100% free courses from Udemy & Coursera updated automatically every day.',
-    footerWaBtn: 'Telegram Group',
+    footerWaBtn: 'Telegram Channel',
     footerTopBtn: 'Back to Top',
     footerLeft: '© 2026 CourseHub. All rights reserved.',
     footerRight: 'Coupon quotas may expire at any time.',
@@ -395,7 +395,7 @@ export const I18N: Record<Lang, Dictionary> = {
     toastCouponCopiedSlot: (code) => `Code ${code} copied! Slot claimed & Enroll unlocked.`,
     toastCouponCopiedAgain: (code) => `Coupon code ${code} copied to clipboard!`,
     toastShareCopied: (title) => `Link for "${title}" copied!`,
-    toastWaCopied: 'CourseHub Telegram Group link copied!',
+    toastWaCopied: 'CourseHub Telegram Channel link copied!',
     toastApiError: 'Failed to load courses from server.',
   },
 };
@@ -410,7 +410,7 @@ export const CATEGORIES = [
   'Design',
 ] as const;
 
-export const TELEGRAM_GROUP_URL = 'https://t.me/+ZHp5WMH-p042M2M9';
+export const TELEGRAM_CHANNEL_URL = 'https://t.me/coursehub_id';
 
 export function translateCategory(lang: Lang, rawCategory: string): string {
   const dict = I18N[lang];

@@ -1,7 +1,7 @@
 'use client';
 
 import type { Dictionary, Lang } from '@/lib/i18n';
-import { TELEGRAM_GROUP_URL } from '@/lib/i18n';
+import { TELEGRAM_CHANNEL_URL } from '@/lib/i18n';
 
 type Props = {
   lang: Lang;
@@ -101,7 +101,7 @@ export default function Navbar({ lang, t, onLanguageChange, onResetAll, onShowTo
           </button>
 
           <a
-            href={TELEGRAM_GROUP_URL}
+            href={TELEGRAM_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t.navWa}

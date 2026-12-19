@@ -1,7 +1,7 @@
 'use client';
 
 import type { Dictionary } from '@/lib/i18n';
-import { TELEGRAM_GROUP_URL } from '@/lib/i18n';
+import { TELEGRAM_CHANNEL_URL } from '@/lib/i18n';
 
 type Props = {
   t: Dictionary;
@@ -32,7 +32,7 @@ export default function Footer({ t }: Props) {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <a
-              href={TELEGRAM_GROUP_URL}
+              href={TELEGRAM_CHANNEL_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="h-9 px-3.5 rounded-xl bg-[#E8F4FD] hover:bg-[#D5EBFB] dark:bg-[#102638] dark:hover:bg-[#16334a] border border-[#BBDDF7] dark:border-[#1e4a6e] text-[#1D74B8] dark:text-[#6db8f2] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
