@@ -5,12 +5,21 @@ import type { CourseRow } from './types';
 export async function getCourses(): Promise<CourseRow[]> {
   await ensureCoursesSchema();
   const result = await pool.query<CourseRow>(
-    `SELECT * FROM courses
-     WHERE (platform = 'udemy' AND (is_expired = FALSE OR created_at >= NOW() - INTERVAL '4 days'))
-        OR (platform = 'coursera' AND COALESCE(is_expired, FALSE) = FALSE
-            AND COALESCE(access_type, 'full_free') IN ('full_free', 'limited_free'))
-     ORDER BY created_at DESC
-     LIMIT 500`
+    `SELECT * FROM (
+       (SELECT * FROM courses
+        WHERE platform = 'udemy'
+          AND (is_expired = FALSE OR created_at >= NOW() - INTERVAL '4 days')
+        ORDER BY created_at DESC
+        LIMIT 500)
+       UNION ALL
+       (SELECT * FROM courses
+        WHERE platform = 'coursera'
+          AND COALESCE(is_expired, FALSE) = FALSE
+          AND COALESCE(access_type, 'full_free') IN ('full_free', 'limited_free')
+        ORDER BY created_at DESC
+        LIMIT 200)
+     ) AS combined
+     ORDER BY created_at DESC`
   );
   return result.rows.map(sanitizeCourseRow);
 }
