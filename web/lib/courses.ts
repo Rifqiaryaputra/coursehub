@@ -7,7 +7,8 @@ export async function getCourses(): Promise<CourseRow[]> {
   const result = await pool.query<CourseRow>(
     `SELECT * FROM courses
      WHERE (platform = 'udemy' AND (is_expired = FALSE OR created_at >= NOW() - INTERVAL '4 days'))
-        OR (platform = 'coursera' AND COALESCE(is_expired, FALSE) = FALSE)
+        OR (platform = 'coursera' AND COALESCE(is_expired, FALSE) = FALSE
+            AND COALESCE(access_type, 'full_free') IN ('full_free', 'limited_free'))
      ORDER BY created_at DESC
      LIMIT 500`
   );
@@ -32,7 +33,8 @@ export async function getRelatedCourses(
       WHERE COALESCE(category, 'IT & Software') = $1
         AND id <> $2
         AND (
-          (platform = 'coursera' AND COALESCE(is_expired, FALSE) = FALSE)
+          (platform = 'coursera' AND COALESCE(is_expired, FALSE) = FALSE
+            AND COALESCE(access_type, 'full_free') IN ('full_free', 'limited_free'))
           OR (platform = 'udemy' AND COALESCE(is_expired, FALSE) = FALSE AND COALESCE(slots_left, 1) > 0)
         )
       ORDER BY created_at DESC
@@ -49,7 +51,8 @@ export async function getActiveCoursesForSitemap(): Promise<
   const result = await pool.query<{ id: number; title: string | null; updated_at: string | null }>(
     `SELECT id, title, COALESCE(last_verified_at, created_at) AS updated_at
        FROM courses
-      WHERE (platform = 'coursera' AND COALESCE(is_expired, FALSE) = FALSE)
+      WHERE (platform = 'coursera' AND COALESCE(is_expired, FALSE) = FALSE
+             AND COALESCE(access_type, 'full_free') IN ('full_free', 'limited_free'))
          OR (platform = 'udemy' AND COALESCE(is_expired, FALSE) = FALSE AND COALESCE(slots_left, 1) > 0)
       ORDER BY created_at DESC
       LIMIT 5000`

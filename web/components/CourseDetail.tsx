@@ -98,7 +98,7 @@ export default function CourseDetail({ course, relatedCourses }: Props) {
   const accessType = localCourse.accessType || 'full_free';
   const accessLabel =
     accessType === 'full_free'
-      ? t.accessFullFree
+      ? t.detailFreeStatus
       : accessType === 'limited_free'
         ? t.accessLimitedFree
         : t.accessFreeTrial;
