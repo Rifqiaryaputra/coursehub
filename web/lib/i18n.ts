@@ -28,6 +28,11 @@ export type FaqItem = {
   };
 };
 
+export type GuideStep = {
+  title: string;
+  description: string;
+};
+
 export type Dictionary = {
   pageTitle: string;
   navWa: string;
@@ -67,11 +72,20 @@ export type Dictionary = {
   faqEyebrow: string;
   faqTitle: string;
   faqItems: FaqItem[];
+  guideEyebrow: string;
+  guideTitle: string;
+  guideSubtitle: string;
+  guideSteps: GuideStep[];
   footerDesc: string;
   footerWaBtn: string;
   footerTopBtn: string;
   footerLeft: string;
   footerRight: string;
+  footerNavTitle: string;
+  footerAbout: string;
+  footerPrivacy: string;
+  footerContact: string;
+  footerDisclaimer: string;
   modalPromoFree: string;
   modalPromoExpired: string;
   modalLifetime: string;
@@ -126,6 +140,9 @@ export type Dictionary = {
   toastWaCopied: string;
   toastApiError: string;
 };
+
+export const TELEGRAM_CHANNEL_URL = 'https://t.me/coursehub_id';
+export const CONTACT_EMAIL = 'admin@coursehub.web.id';
 
 export const I18N: Record<Lang, Dictionary> = {
   id: {
@@ -195,43 +212,54 @@ export const I18N: Record<Lang, Dictionary> = {
     faqTitle: 'Sering Ditanyakan',
     faqItems: [
       {
-        question: 'Apakah kupon kursus di CourseHub legal dan resmi?',
+        question: 'Apakah semua kursus di CourseHub benar-benar gratis?',
         answer:
-          'Sepenuhnya legal dan 100% resmi. Udemy menyediakan fitur resmi bagi para instruktur untuk membuat serta membagikan kupon promosi gratis kepada siswa. ',
+          'Ya, CourseHub hanya menampilkan kursus yang sedang dapat diikuti secara gratis. Kursus Udemy menggunakan kupon 100% gratis resmi dari instruktur, sedangkan kursus Coursera dapat diakses gratis dalam mode Audit atau akses gratis penuh tanpa kartu kredit. Beberapa materi lanjutan atau sertifikat di Coursera mungkin berbayar, dan informasinya selalu kami cantumkan di halaman detail kursus.',
+      },
+      {
+        question: 'Kenapa kupon Udemy kadang sudah berbayar / habis?',
+        answer:
+          'Kupon promosi dari instruktur Udemy memiliki kuota klaim terbatas (umumnya 100 hingga 1.000 peserta pertama) dan batas waktu tertentu. Setelah kuota terpenuhi atau masa berlaku berakhir, Udemy otomatis mengembalikan harga normal. Sistem CourseHub memvalidasi ulang kupon secara berkala dan menandai kupon yang sudah tidak berlaku sebagai Kedaluwarsa atau Kuota Habis.',
+      },
+      {
+        question: 'Apakah kursus gratis di Udemy/Coursera mendapatkan sertifikat?',
+        answer:
+          'Untuk kursus video Udemy yang diklaim dengan kupon 100% gratis, Anda tetap mendapatkan Certificate of Completion resmi setelah menyelesaikan seluruh materi (kecuali kategori Practice Test). Di Coursera, mode Audit gratis umumnya tidak menyertakan sertifikat; sertifikat hanya tersedia jika kursus menawarkan akses gratis penuh, program financial aid, atau pembelian terpisah.',
+      },
+      {
+        question: 'Seberapa sering daftar kursus diperbarui?',
+        answer:
+          'Kupon kursus Udemy dipindai dan divalidasi ulang secara otomatis setiap 15 menit, sedangkan katalog kursus gratis Coursera diperbarui setiap 8 jam. Katalog di halaman beranda selalu menampilkan data terbaru sehingga peluang Anda mendapatkan kupon yang masih aktif lebih besar.',
+      },
+      {
+        question: 'Bagaimana cara mendapat notifikasi kupon terbaru lebih cepat?',
+        answer:
+          'Ikuti Channel Telegram resmi CourseHub agar tidak melewatkan kupon baru yang kuotanya cepat habis. Kupon terbaik biasanya dibagikan ke channel lebih dulu sebelum tampil di katalog.',
         link: {
-          label: 'Pelajari selengkapnya di pusat bantuan Udemy.',
-          href: 'https://support.udemy.com/hc/en-us/articles/229603968-How-to-Create-and-Manage-Course-Coupons',
+          label: 'Gabung Channel Telegram CourseHub.',
+          href: TELEGRAM_CHANNEL_URL,
         },
       },
+    ],
+    guideEyebrow: 'PANDUAN & FAQ',
+    guideTitle: 'Cara Klaim Kupon Kursus Gratis',
+    guideSubtitle:
+      'Ikuti tiga langkah singkat berikut agar kursus gratis berhasil masuk ke akun belajar Anda sebelum kuota kupon habis.',
+    guideSteps: [
       {
-        question: 'Bagaimana cara mendapatkan kursus Udemy 100% gratis di CourseHub?',
-        answer:
-          'Pilih kursus yang Anda minati, klik tombol "Salin Kode" pada popup detail kursus, lalu klik "Daftar Gratis". Anda akan diarahkan ke halaman resmi Udemy dengan kode kupon diskon 100% yang siap digunakan saat checkout.',
+        title: 'Pilih kursus yang diminati',
+        description:
+          'Telusuri katalog atau gunakan pencarian dan filter kategori, lalu buka halaman detail kursus untuk melihat informasi kupon, kuota, dan platform penyelenggara.',
       },
       {
-        question: 'Apakah kursus yang sudah diklaim berlaku seumur hidup?',
-        answer:
-          'Ya! Setelah Anda berhasil mendaftar (enroll) di Udemy menggunakan kupon gratis sebelum kuota habis, kursus tersebut akan tersimpan permanen di akun Udemy Anda dan dapat diakses seumur hidup kapan saja.',
+        title: 'Salin kode & buka platform',
+        description:
+          'Klik tombol "Salin Kode & Buka di Udemy" untuk kursus Udemy. Untuk kursus Coursera, langsung klik "Buka di Coursera" tanpa perlu kode kupon.',
       },
       {
-        question: 'Mengapa harga kursus di Udemy tiba-tiba kembali berbayar?',
-        answer:
-          'Setiap kupon promosi dari instruktur Udemy memiliki batas kuota klaim (umumnya 100 hingga 1.000 peserta pertama) atau batas waktu tertentu. Jika kuota sudah terpenuhi, Udemy otomatis mengembalikan harga normal dan sistem kami akan menandainya sebagai Kedaluwarsa.',
-      },
-      {
-        question: 'Apakah kursus gratis dari kupon ini tetap mendapatkan sertifikat?',
-        answer:
-          'Untuk kursus video berbayar yang diklaim menggunakan kupon 100% gratis, Anda tetap mendapatkan Certificate of Completion resmi dari Udemy setelah menyelesaikan seluruh materi (kecuali untuk kategori Practice Test yang memang tidak menyediakan sertifikat dari Udemy).',
-      },
-      {
-        question: 'Seberapa sering daftar kursus di CourseHub diperbarui?',
-        answer:
-          'Kupon kursus Udemy dipindai dan divalidasi ulang secara otomatis setiap 15 menit, sedangkan katalog kursus gratis Coursera diperbarui setiap 8 jam sekali agar tetap segar dan akurat.',
-      },
-      {
-        question: 'Apa perbedaan kursus Udemy dan Coursera di CourseHub?',
-        answer:
-          'Kursus Udemy menggunakan kode kupon 100% gratis berkuota terbatas (berlaku seumur hidup setelah diklaim). Kursus Coursera merupakan akses gratis atau mode audit resmi tanpa perlu kode kupon dan tanpa kartu kredit—cukup klik "Buka di Coursera".',
+        title: 'Pastikan harga Rp 0 / Gratis',
+        description:
+          'Periksa kembali harga di halaman checkout sebelum menekan tombol daftar. Jika harga sudah berbayar, berarti kuota kupon habis atau kupon kedaluwarsa; pilih kursus gratis lain di katalog.',
       },
     ],
     footerDesc:
@@ -240,6 +268,11 @@ export const I18N: Record<Lang, Dictionary> = {
     footerTopBtn: 'Ke Atas',
     footerLeft: '© 2026 CourseHub. Seluruh hak cipta dilindungi.',
     footerRight: 'Kuota kupon sewaktu-waktu dapat habis.',
+    footerNavTitle: 'Informasi',
+    footerAbout: 'Tentang Kami',
+    footerPrivacy: 'Kebijakan Privasi',
+    footerContact: 'Kontak',
+    footerDisclaimer: 'Penyangkalan',
     modalPromoFree: '100% Gratis',
     modalPromoExpired: 'Kedaluwarsa',
     modalLifetime: 'Akses Seumur Hidup',
@@ -361,43 +394,54 @@ export const I18N: Record<Lang, Dictionary> = {
     faqTitle: 'Frequently Asked Questions',
     faqItems: [
       {
-        question: 'Are the course coupons on CourseHub legal and official?',
+        question: 'Are all courses on CourseHub really free?',
         answer:
-          'Completely legal and 100% official. Udemy provides built-in tools for instructors to create and share promotional free coupons for their courses. ',
+          'Yes. CourseHub only lists courses that can currently be taken for free. Udemy courses use official 100% off coupons from instructors, while Coursera courses are available through free Audit mode or full free access with no credit card required. Some advanced materials or certificates on Coursera may be paid, and we always note this on the course detail page.',
+      },
+      {
+        question: 'Why do Udemy coupons sometimes become paid or sell out?',
+        answer:
+          'Promotional coupons from Udemy instructors have a limited redemption quota (typically the first 100 to 1,000 students) and a time limit. Once the quota is filled or the coupon expires, Udemy automatically restores the regular price. CourseHub re-verifies coupons regularly and marks inactive coupons as Expired or Sold Out.',
+      },
+      {
+        question: 'Do free Udemy/Coursera courses include a certificate?',
+        answer:
+          'For Udemy video courses claimed with a 100% off coupon, you still receive an official Certificate of Completion after finishing all lectures (excluding Practice Test courses). On Coursera, free Audit mode generally does not include a certificate; certificates are only available when a course offers full free access, financial aid, or a separate purchase.',
+      },
+      {
+        question: 'How often is the course list updated?',
+        answer:
+          'Udemy course coupons are automatically scanned and re-verified every 15 minutes, while the free Coursera catalog is updated every 8 hours. The catalog on the homepage always shows the latest data so you have a better chance of claiming active coupons.',
+      },
+      {
+        question: 'How can I get notified about the newest coupons faster?',
+        answer:
+          'Follow the official CourseHub Telegram Channel so you do not miss new coupons that run out quickly. The best coupons are usually shared in the channel before they appear in the catalog.',
         link: {
-          label: 'Learn more in the Udemy Help Center.',
-          href: 'https://support.udemy.com/hc/en-us/articles/229603968-How-to-Create-and-Manage-Course-Coupons',
+          label: 'Join the CourseHub Telegram Channel.',
+          href: TELEGRAM_CHANNEL_URL,
         },
       },
+    ],
+    guideEyebrow: 'GUIDE & FAQ',
+    guideTitle: 'How to Claim Free Course Coupons',
+    guideSubtitle:
+      'Follow these three quick steps to add a free course to your learning account before the coupon quota runs out.',
+    guideSteps: [
       {
-        question: 'How do I claim a 100% free Udemy course on CourseHub?',
-        answer:
-          'Select the course you are interested in, click "Copy Code" in the course detail popup, and then click "Enroll Free". You will be redirected to the official Udemy page with the 100% discount coupon ready to apply at checkout.',
+        title: 'Choose a course you like',
+        description:
+          'Browse the catalog or use search and category filters, then open the course detail page to check the coupon, remaining quota, and hosting platform.',
       },
       {
-        question: 'Do claimed courses include lifetime access?',
-        answer:
-          'Yes! Once you successfully enroll on Udemy using the free coupon before slots run out, the course stays permanently in your Udemy library with full lifetime access.',
+        title: 'Copy the code & open the platform',
+        description:
+          'Click "Copy Code & Open on Udemy" for Udemy courses. For Coursera courses, simply click "Open on Coursera" — no coupon code is needed.',
       },
       {
-        question: 'Why did a course price revert to paid on Udemy?',
-        answer:
-          'Each promotional coupon issued by Udemy instructors has a limited redemption quota (typically the first 100 to 1,000 students) or time limit. Once claimed, Udemy reverts the course to its regular price and our system marks it as Expired.',
-      },
-      {
-        question: 'Do courses claimed with these coupons still include a certificate?',
-        answer:
-          'For standard video courses claimed via a 100% off coupon, you still receive an official Udemy Certificate of Completion upon finishing all lectures (excluding Practice Test courses, which do not include certificates on Udemy).',
-      },
-      {
-        question: 'How often are courses updated on CourseHub?',
-        answer:
-          'Udemy course coupons are automatically scanned and re-verified every 15 minutes, while the free Coursera catalog is updated every 8 hours to keep everything fresh and accurate.',
-      },
-      {
-        question: 'What is the difference between Udemy and Coursera courses on CourseHub?',
-        answer:
-          'Udemy courses use limited-quota 100% off coupon codes (lifetime access once redeemed). Coursera courses offer official free or audit access with no coupon code and no credit card required—just click "Open on Coursera".',
+        title: 'Confirm the price is Rp 0 / Free',
+        description:
+          'Double-check the price on the checkout page before clicking enroll. If it shows a paid price, the coupon quota is full or the coupon has expired; pick another free course from the catalog.',
       },
     ],
     footerDesc:
@@ -406,6 +450,11 @@ export const I18N: Record<Lang, Dictionary> = {
     footerTopBtn: 'Back to Top',
     footerLeft: '© 2026 CourseHub. All rights reserved.',
     footerRight: 'Coupon quotas may expire at any time.',
+    footerNavTitle: 'Information',
+    footerAbout: 'About Us',
+    footerPrivacy: 'Privacy Policy',
+    footerContact: 'Contact',
+    footerDisclaimer: 'Disclaimer',
     modalPromoFree: '100% Free',
     modalPromoExpired: 'Expired',
     modalLifetime: 'Lifetime Access',
@@ -472,8 +521,6 @@ export const CATEGORIES = [
   'Design',
   'Bahasa',
 ] as const;
-
-export const TELEGRAM_CHANNEL_URL = 'https://t.me/coursehub_id';
 
 export function translateCategory(lang: Lang, rawCategory: string): string {
   const dict = I18N[lang];

@@ -6,6 +6,7 @@ import CourseCard from './CourseCard';
 import CourseHubMascot from './CourseHubMascot';
 import FAQ from './FAQ';
 import Footer from './Footer';
+import Guide from './Guide';
 import Navbar from './Navbar';
 import Toast from './Toast';
 import { CATEGORIES, I18N, translateCategory, type Lang } from '@/lib/i18n';
@@ -579,6 +580,7 @@ export default function CourseCatalog({ initialCourses }: Props) {
           </section>
         ) : null}
 
+        <Guide t={t} />
         <FAQ t={t} />
       </main>
 

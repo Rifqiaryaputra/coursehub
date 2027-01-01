@@ -1,7 +1,15 @@
 'use client';
 
+import Link from 'next/link';
 import type { Dictionary } from '@/lib/i18n';
 import { TELEGRAM_CHANNEL_URL } from '@/lib/i18n';
+
+const TRUST_LINKS = [
+  { href: '/about', key: 'footerAbout' },
+  { href: '/privacy-policy', key: 'footerPrivacy' },
+  { href: '/contact', key: 'footerContact' },
+  { href: '/disclaimer', key: 'footerDisclaimer' },
+] as const;
 
 type Props = {
   t: Dictionary;
@@ -60,7 +68,22 @@ export default function Footer({ t }: Props) {
           </div>
         </div>
 
-        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5c635b] dark:text-[#9ca39b]">
+        <nav
+          aria-label={t.footerNavTitle}
+          className="pt-5 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 text-xs sm:text-[13px] font-semibold text-[#4d544c] dark:text-[#b2b9b1]"
+        >
+          {TRUST_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="hover:text-forest-700 dark:hover:text-matcha-300 transition-colors"
+            >
+              {t[link.key]}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="pt-4 mt-4 border-t border-[#e8ede3] dark:border-[#1c211c] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5c635b] dark:text-[#9ca39b]">
           <span>{t.footerLeft}</span>
           <span>{t.footerRight}</span>
         </div>
