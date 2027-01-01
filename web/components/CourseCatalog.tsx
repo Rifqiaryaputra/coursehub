@@ -580,8 +580,10 @@ export default function CourseCatalog({ initialCourses }: Props) {
           </section>
         ) : null}
 
-        <Guide t={t} />
-        <FAQ t={t} />
+        <div className="mx-auto w-full">
+          <Guide t={t} />
+          <FAQ t={t} />
+        </div>
       </main>
 
       <Footer t={t} />

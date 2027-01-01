@@ -86,6 +86,7 @@ export type Dictionary = {
   footerPrivacy: string;
   footerContact: string;
   footerDisclaimer: string;
+  footerGuides: string;
   modalPromoFree: string;
   modalPromoExpired: string;
   modalLifetime: string;
@@ -142,7 +143,7 @@ export type Dictionary = {
 };
 
 export const TELEGRAM_CHANNEL_URL = 'https://t.me/coursehub_id';
-export const CONTACT_EMAIL = 'admin@coursehub.web.id';
+export const CONTACT_EMAIL = 'boocyncode@gmail.com';
 
 export const I18N: Record<Lang, Dictionary> = {
   id: {
@@ -257,7 +258,7 @@ export const I18N: Record<Lang, Dictionary> = {
           'Klik tombol "Salin Kode & Buka di Udemy" untuk kursus Udemy. Untuk kursus Coursera, langsung klik "Buka di Coursera" tanpa perlu kode kupon.',
       },
       {
-        title: 'Pastikan harga Rp 0 / Gratis',
+        title: 'Pastikan harga tertulis Rp 0 / Gratis',
         description:
           'Periksa kembali harga di halaman checkout sebelum menekan tombol daftar. Jika harga sudah berbayar, berarti kuota kupon habis atau kupon kedaluwarsa; pilih kursus gratis lain di katalog.',
       },
@@ -273,6 +274,7 @@ export const I18N: Record<Lang, Dictionary> = {
     footerPrivacy: 'Kebijakan Privasi',
     footerContact: 'Kontak',
     footerDisclaimer: 'Penyangkalan',
+    footerGuides: 'Panduan',
     modalPromoFree: '100% Gratis',
     modalPromoExpired: 'Kedaluwarsa',
     modalLifetime: 'Akses Seumur Hidup',
@@ -439,7 +441,7 @@ export const I18N: Record<Lang, Dictionary> = {
           'Click "Copy Code & Open on Udemy" for Udemy courses. For Coursera courses, simply click "Open on Coursera" — no coupon code is needed.',
       },
       {
-        title: 'Confirm the price is Rp 0 / Free',
+        title: 'Confirm the price is $0 / Free',
         description:
           'Double-check the price on the checkout page before clicking enroll. If it shows a paid price, the coupon quota is full or the coupon has expired; pick another free course from the catalog.',
       },
@@ -455,6 +457,7 @@ export const I18N: Record<Lang, Dictionary> = {
     footerPrivacy: 'Privacy Policy',
     footerContact: 'Contact',
     footerDisclaimer: 'Disclaimer',
+    footerGuides: 'Guides',
     modalPromoFree: '100% Free',
     modalPromoExpired: 'Expired',
     modalLifetime: 'Lifetime Access',

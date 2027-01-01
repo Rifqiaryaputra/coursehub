@@ -9,6 +9,7 @@ const TRUST_LINKS = [
   { href: '/privacy-policy', key: 'footerPrivacy' },
   { href: '/contact', key: 'footerContact' },
   { href: '/disclaimer', key: 'footerDisclaimer' },
+  { href: '/panduan', key: 'footerGuides' },
 ] as const;
 
 type Props = {

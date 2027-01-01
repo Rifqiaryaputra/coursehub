@@ -28,7 +28,7 @@ export default function FAQ({ t }: Props) {
         </h2>
       </header>
 
-      <div className="space-y-3 mt-8">
+      <div className="space-y-3 mt-8 mx-auto">
         {t.faqItems.map((item, index) => {
           const isOpen = openIndex === index;
           const answerId = `faq-answer-${index}`;

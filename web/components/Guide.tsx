@@ -22,7 +22,7 @@ export default function Guide({ t }: Props) {
         </p>
       </header>
 
-      <ol className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+      <ol className="mt-8 mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
         {t.guideSteps.map((step, index) => (
           <li
             key={step.title}
